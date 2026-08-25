@@ -1,0 +1,490 @@
+[
+  {
+    "id": "role_cv_engineer",
+    "name": "Computer Vision Engineer",
+    "category": "Vision & Perception",
+    "description": "Designs, trains, and deploys deep visual perception systems for robotics, autonomous vehicles, surveillance, biomedical imaging, and augmented reality.",
+    "icon_name": "Eye",
+    "requirements": [
+      {
+        "skill_id": "skill_python",
+        "skill_name": "Python",
+        "category": "Foundations",
+        "required_proficiency": 85.0,
+        "min_proficiency": 70.0,
+        "importance_weight": 1.2
+      },
+      {
+        "skill_id": "skill_numpy",
+        "skill_name": "NumPy",
+        "category": "Foundations",
+        "required_proficiency": 80.0,
+        "min_proficiency": 60.0,
+        "importance_weight": 1.1
+      },
+      {
+        "skill_id": "skill_ml_foundations",
+        "skill_name": "Machine Learning",
+        "category": "Machine Learning",
+        "required_proficiency": 75.0,
+        "min_proficiency": 55.0,
+        "importance_weight": 1.0
+      },
+      {
+        "skill_id": "skill_deep_learning",
+        "skill_name": "Deep Learning",
+        "category": "Deep Learning",
+        "required_proficiency": 85.0,
+        "min_proficiency": 65.0,
+        "importance_weight": 1.4
+      },
+      {
+        "skill_id": "skill_pytorch",
+        "skill_name": "PyTorch",
+        "category": "Deep Learning",
+        "required_proficiency": 80.0,
+        "min_proficiency": 60.0,
+        "importance_weight": 1.3
+      },
+      {
+        "skill_id": "skill_opencv",
+        "skill_name": "OpenCV",
+        "category": "Vision & Perception",
+        "required_proficiency": 75.0,
+        "min_proficiency": 50.0,
+        "importance_weight": 1.1
+      },
+      {
+        "skill_id": "skill_computer_vision",
+        "skill_name": "Computer Vision",
+        "category": "Vision & Perception",
+        "required_proficiency": 85.0,
+        "min_proficiency": 65.0,
+        "importance_weight": 1.5
+      },
+      {
+        "skill_id": "skill_object_detection",
+        "skill_name": "Object Detection & Segmentation",
+        "category": "Vision & Perception",
+        "required_proficiency": 80.0,
+        "min_proficiency": 55.0,
+        "importance_weight": 1.3
+      },
+      {
+        "skill_id": "skill_mlops_deployment",
+        "skill_name": "MLOps & Model Deployment",
+        "category": "Engineering & MLOps",
+        "required_proficiency": 65.0,
+        "min_proficiency": 40.0,
+        "importance_weight": 0.9
+      },
+      {
+        "skill_id": "skill_applied_projects",
+        "skill_name": "Portfolio & Applied Projects",
+        "category": "Applied Capstone",
+        "required_proficiency": 85.0,
+        "min_proficiency": 60.0,
+        "importance_weight": 1.4
+      }
+    ]
+  },
+  {
+    "id": "role_ml_engineer",
+    "name": "Machine Learning Engineer",
+    "category": "Machine Learning",
+    "description": "Bridges research and production by training, evaluating, optimizing, and deploying reliable machine learning systems at scale.",
+    "icon_name": "Cpu",
+    "requirements": [
+      {
+        "skill_id": "skill_python",
+        "skill_name": "Python",
+        "category": "Foundations",
+        "required_proficiency": 90.0,
+        "min_proficiency": 75.0,
+        "importance_weight": 1.3
+      },
+      {
+        "skill_id": "skill_numpy",
+        "skill_name": "NumPy",
+        "category": "Foundations",
+        "required_proficiency": 80.0,
+        "min_proficiency": 60.0,
+        "importance_weight": 1.0
+      },
+      {
+        "skill_id": "skill_pandas",
+        "skill_name": "Pandas",
+        "category": "Data Engineering",
+        "required_proficiency": 80.0,
+        "min_proficiency": 60.0,
+        "importance_weight": 1.0
+      },
+      {
+        "skill_id": "skill_ml_foundations",
+        "skill_name": "Machine Learning",
+        "category": "Machine Learning",
+        "required_proficiency": 90.0,
+        "min_proficiency": 70.0,
+        "importance_weight": 1.5
+      },
+      {
+        "skill_id": "skill_deep_learning",
+        "skill_name": "Deep Learning",
+        "category": "Deep Learning",
+        "required_proficiency": 80.0,
+        "min_proficiency": 60.0,
+        "importance_weight": 1.2
+      },
+      {
+        "skill_id": "skill_pytorch",
+        "skill_name": "PyTorch",
+        "category": "Deep Learning",
+        "required_proficiency": 80.0,
+        "min_proficiency": 55.0,
+        "importance_weight": 1.2
+      },
+      {
+        "skill_id": "skill_mlops_deployment",
+        "skill_name": "MLOps & Model Deployment",
+        "category": "Engineering & MLOps",
+        "required_proficiency": 85.0,
+        "min_proficiency": 65.0,
+        "importance_weight": 1.4
+      },
+      {
+        "skill_id": "skill_docker",
+        "skill_name": "Docker & Containerization",
+        "category": "Engineering & MLOps",
+        "required_proficiency": 70.0,
+        "min_proficiency": 50.0,
+        "importance_weight": 1.0
+      },
+      {
+        "skill_id": "skill_fastapi",
+        "skill_name": "FastAPI & Backend Services",
+        "category": "Backend Engineering",
+        "required_proficiency": 75.0,
+        "min_proficiency": 50.0,
+        "importance_weight": 1.0
+      },
+      {
+        "skill_id": "skill_applied_projects",
+        "skill_name": "Portfolio & Applied Projects",
+        "category": "Applied Capstone",
+        "required_proficiency": 85.0,
+        "min_proficiency": 65.0,
+        "importance_weight": 1.3
+      }
+    ]
+  },
+  {
+    "id": "role_ai_engineer",
+    "name": "AI Engineer (LLMs & GenAI)",
+    "category": "Generative AI",
+    "description": "Builds modern intelligent applications leveraging LLMs, RAG pipelines, fine-tuned foundational models, agentic workflows, and semantic search.",
+    "icon_name": "Sparkles",
+    "requirements": [
+      {
+        "skill_id": "skill_python",
+        "skill_name": "Python",
+        "category": "Foundations",
+        "required_proficiency": 90.0,
+        "min_proficiency": 70.0,
+        "importance_weight": 1.3
+      },
+      {
+        "skill_id": "skill_deep_learning",
+        "skill_name": "Deep Learning",
+        "category": "Deep Learning",
+        "required_proficiency": 75.0,
+        "min_proficiency": 55.0,
+        "importance_weight": 1.1
+      },
+      {
+        "skill_id": "skill_nlp",
+        "skill_name": "Natural Language Processing",
+        "category": "Language Models",
+        "required_proficiency": 85.0,
+        "min_proficiency": 65.0,
+        "importance_weight": 1.4
+      },
+      {
+        "skill_id": "skill_llms_rag",
+        "skill_name": "LLMs & RAG",
+        "category": "Generative AI",
+        "required_proficiency": 90.0,
+        "min_proficiency": 70.0,
+        "importance_weight": 1.6
+      },
+      {
+        "skill_id": "skill_fastapi",
+        "skill_name": "FastAPI & Backend Services",
+        "category": "Backend Engineering",
+        "required_proficiency": 80.0,
+        "min_proficiency": 55.0,
+        "importance_weight": 1.1
+      },
+      {
+        "skill_id": "skill_docker",
+        "skill_name": "Docker & Containerization",
+        "category": "Engineering & MLOps",
+        "required_proficiency": 70.0,
+        "min_proficiency": 45.0,
+        "importance_weight": 0.9
+      },
+      {
+        "skill_id": "skill_applied_projects",
+        "skill_name": "Portfolio & Applied Projects",
+        "category": "Applied Capstone",
+        "required_proficiency": 85.0,
+        "min_proficiency": 65.0,
+        "importance_weight": 1.4
+      }
+    ]
+  },
+  {
+    "id": "role_data_scientist",
+    "name": "Data Scientist",
+    "category": "Data Science",
+    "description": "Discovers actionable business insights through statistical modeling, exploratory data analysis, hypothesis testing, and predictive algorithms.",
+    "icon_name": "BarChart3",
+    "requirements": [
+      {
+        "skill_id": "skill_python",
+        "skill_name": "Python",
+        "category": "Foundations",
+        "required_proficiency": 85.0,
+        "min_proficiency": 65.0,
+        "importance_weight": 1.2
+      },
+      {
+        "skill_id": "skill_pandas",
+        "skill_name": "Pandas",
+        "category": "Data Engineering",
+        "required_proficiency": 90.0,
+        "min_proficiency": 70.0,
+        "importance_weight": 1.4
+      },
+      {
+        "skill_id": "skill_probability_stats",
+        "skill_name": "Probability & Statistics",
+        "category": "Mathematics",
+        "required_proficiency": 90.0,
+        "min_proficiency": 70.0,
+        "importance_weight": 1.5
+      },
+      {
+        "skill_id": "skill_sql",
+        "skill_name": "SQL & Relational Databases",
+        "category": "Data Engineering",
+        "required_proficiency": 85.0,
+        "min_proficiency": 65.0,
+        "importance_weight": 1.3
+      },
+      {
+        "skill_id": "skill_ml_foundations",
+        "skill_name": "Machine Learning",
+        "category": "Machine Learning",
+        "required_proficiency": 85.0,
+        "min_proficiency": 65.0,
+        "importance_weight": 1.3
+      },
+      {
+        "skill_id": "skill_data_visualization",
+        "skill_name": "Data Visualization & EDA",
+        "category": "Data Science",
+        "required_proficiency": 85.0,
+        "min_proficiency": 65.0,
+        "importance_weight": 1.2
+      },
+      {
+        "skill_id": "skill_applied_projects",
+        "skill_name": "Portfolio & Applied Projects",
+        "category": "Applied Capstone",
+        "required_proficiency": 80.0,
+        "min_proficiency": 55.0,
+        "importance_weight": 1.2
+      }
+    ]
+  },
+  {
+    "id": "role_data_analyst",
+    "name": "Data Analyst",
+    "category": "Data Science",
+    "description": "Transforms raw operational data into interactive dashboards, KPI reports, and actionable strategic insights.",
+    "icon_name": "PieChart",
+    "requirements": [
+      {
+        "skill_id": "skill_sql",
+        "skill_name": "SQL & Relational Databases",
+        "category": "Data Engineering",
+        "required_proficiency": 90.0,
+        "min_proficiency": 75.0,
+        "importance_weight": 1.6
+      },
+      {
+        "skill_id": "skill_python",
+        "skill_name": "Python",
+        "category": "Foundations",
+        "required_proficiency": 75.0,
+        "min_proficiency": 55.0,
+        "importance_weight": 1.1
+      },
+      {
+        "skill_id": "skill_pandas",
+        "skill_name": "Pandas",
+        "category": "Data Engineering",
+        "required_proficiency": 85.0,
+        "min_proficiency": 65.0,
+        "importance_weight": 1.4
+      },
+      {
+        "skill_id": "skill_probability_stats",
+        "skill_name": "Probability & Statistics",
+        "category": "Mathematics",
+        "required_proficiency": 80.0,
+        "min_proficiency": 60.0,
+        "importance_weight": 1.3
+      },
+      {
+        "skill_id": "skill_data_visualization",
+        "skill_name": "Data Visualization & EDA",
+        "category": "Data Science",
+        "required_proficiency": 90.0,
+        "min_proficiency": 70.0,
+        "importance_weight": 1.5
+      }
+    ]
+  },
+  {
+    "id": "role_backend_developer",
+    "name": "Backend Developer",
+    "category": "Software Engineering",
+    "description": "Architects high-performance APIs, database schemas, asynchronous event streams, authentication, and cloud microservices.",
+    "icon_name": "Server",
+    "requirements": [
+      {
+        "skill_id": "skill_python",
+        "skill_name": "Python",
+        "category": "Foundations",
+        "required_proficiency": 90.0,
+        "min_proficiency": 75.0,
+        "importance_weight": 1.4
+      },
+      {
+        "skill_id": "skill_fastapi",
+        "skill_name": "FastAPI & Backend Services",
+        "category": "Backend Engineering",
+        "required_proficiency": 90.0,
+        "min_proficiency": 70.0,
+        "importance_weight": 1.5
+      },
+      {
+        "skill_id": "skill_sql",
+        "skill_name": "SQL & Relational Databases",
+        "category": "Data Engineering",
+        "required_proficiency": 85.0,
+        "min_proficiency": 65.0,
+        "importance_weight": 1.3
+      },
+      {
+        "skill_id": "skill_docker",
+        "skill_name": "Docker & Containerization",
+        "category": "Engineering & MLOps",
+        "required_proficiency": 80.0,
+        "min_proficiency": 60.0,
+        "importance_weight": 1.2
+      },
+      {
+        "skill_id": "skill_applied_projects",
+        "skill_name": "Portfolio & Applied Projects",
+        "category": "Applied Capstone",
+        "required_proficiency": 80.0,
+        "min_proficiency": 60.0,
+        "importance_weight": 1.2
+      }
+    ]
+  },
+  {
+    "id": "role_frontend_developer",
+    "name": "Frontend Developer",
+    "category": "Software Engineering",
+    "description": "Crafts accessible, responsive, animated, and performant web interfaces using React, TypeScript, and modern component systems.",
+    "icon_name": "Layout",
+    "requirements": [
+      {
+        "skill_id": "skill_react_typescript",
+        "skill_name": "React & TypeScript",
+        "category": "Frontend Engineering",
+        "required_proficiency": 95.0,
+        "min_proficiency": 80.0,
+        "importance_weight": 1.7
+      },
+      {
+        "skill_id": "skill_applied_projects",
+        "skill_name": "Portfolio & Applied Projects",
+        "category": "Applied Capstone",
+        "required_proficiency": 85.0,
+        "min_proficiency": 65.0,
+        "importance_weight": 1.3
+      }
+    ]
+  },
+  {
+    "id": "role_fullstack_developer",
+    "name": "Full Stack Developer",
+    "category": "Software Engineering",
+    "description": "Builds complete web applications from database schemas and backend APIs to polished, responsive frontend user interfaces.",
+    "icon_name": "Layers",
+    "requirements": [
+      {
+        "skill_id": "skill_python",
+        "skill_name": "Python",
+        "category": "Foundations",
+        "required_proficiency": 85.0,
+        "min_proficiency": 70.0,
+        "importance_weight": 1.2
+      },
+      {
+        "skill_id": "skill_fastapi",
+        "skill_name": "FastAPI & Backend Services",
+        "category": "Backend Engineering",
+        "required_proficiency": 85.0,
+        "min_proficiency": 65.0,
+        "importance_weight": 1.3
+      },
+      {
+        "skill_id": "skill_sql",
+        "skill_name": "SQL & Relational Databases",
+        "category": "Data Engineering",
+        "required_proficiency": 80.0,
+        "min_proficiency": 60.0,
+        "importance_weight": 1.2
+      },
+      {
+        "skill_id": "skill_react_typescript",
+        "skill_name": "React & TypeScript",
+        "category": "Frontend Engineering",
+        "required_proficiency": 85.0,
+        "min_proficiency": 65.0,
+        "importance_weight": 1.3
+      },
+      {
+        "skill_id": "skill_docker",
+        "skill_name": "Docker & Containerization",
+        "category": "Engineering & MLOps",
+        "required_proficiency": 70.0,
+        "min_proficiency": 50.0,
+        "importance_weight": 1.0
+      },
+      {
+        "skill_id": "skill_applied_projects",
+        "skill_name": "Portfolio & Applied Projects",
+        "category": "Applied Capstone",
+        "required_proficiency": 85.0,
+        "min_proficiency": 65.0,
+        "importance_weight": 1.3
+      }
+    ]
+  }
+]

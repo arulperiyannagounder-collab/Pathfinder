@@ -1,0 +1,186 @@
+[
+  {
+    "id": "skill_python",
+    "name": "Python",
+    "category": "Foundations",
+    "description": "Core syntax, data structures, OOP, generators, decorators, and idiomatic Python programming.",
+    "prerequisites": [],
+    "complexity_level": "Beginner"
+  },
+  {
+    "id": "skill_numpy",
+    "name": "NumPy",
+    "category": "Foundations",
+    "description": "N-dimensional array manipulation, vectorization, broadcasting, linear algebra operations, and memory layouts.",
+    "prerequisites": ["skill_python"],
+    "complexity_level": "Beginner"
+  },
+  {
+    "id": "skill_pandas",
+    "name": "Pandas",
+    "category": "Data Engineering",
+    "description": "DataFrames, Series, aggregation, merging, data cleaning, and time-series analysis.",
+    "prerequisites": ["skill_python", "skill_numpy"],
+    "complexity_level": "Beginner"
+  },
+  {
+    "id": "skill_linear_algebra",
+    "name": "Linear Algebra",
+    "category": "Mathematics",
+    "description": "Vectors, matrices, eigenvalues, eigenvectors, SVD, and tensor transformations for AI.",
+    "prerequisites": [],
+    "complexity_level": "Intermediate"
+  },
+  {
+    "id": "skill_calculus",
+    "name": "Multivariable Calculus",
+    "category": "Mathematics",
+    "description": "Partial derivatives, gradients, Jacobians, Hessians, and gradient descent optimization.",
+    "prerequisites": [],
+    "complexity_level": "Intermediate"
+  },
+  {
+    "id": "skill_probability_stats",
+    "name": "Probability & Statistics",
+    "category": "Mathematics",
+    "description": "Distributions, Bayesian inference, hypothesis testing, likelihood estimation, and statistical metrics.",
+    "prerequisites": [],
+    "complexity_level": "Intermediate"
+  },
+  {
+    "id": "skill_ml_foundations",
+    "name": "Machine Learning",
+    "category": "Machine Learning",
+    "description": "Supervised & unsupervised learning, regression, classification, clustering, decision trees, SVM, regularization, and model validation.",
+    "prerequisites": ["skill_python", "skill_numpy", "skill_linear_algebra", "skill_probability_stats"],
+    "complexity_level": "Intermediate"
+  },
+  {
+    "id": "skill_deep_learning",
+    "name": "Deep Learning",
+    "category": "Deep Learning",
+    "description": "Multi-layer perceptrons, backpropagation, activation functions, loss functions, optimizers, and regularization (Dropout, BatchNorm).",
+    "prerequisites": ["skill_ml_foundations", "skill_calculus"],
+    "complexity_level": "Intermediate"
+  },
+  {
+    "id": "skill_pytorch",
+    "name": "PyTorch",
+    "category": "Deep Learning",
+    "description": "Tensors, autograd, custom nn.Modules, Datasets/DataLoaders, training loops, GPU acceleration, and TorchScript.",
+    "prerequisites": ["skill_numpy", "skill_deep_learning"],
+    "complexity_level": "Intermediate"
+  },
+  {
+    "id": "skill_tensorflow",
+    "name": "TensorFlow / Keras",
+    "category": "Deep Learning",
+    "description": "Sequential/Functional APIs, computational graphs, tf.data pipelines, and distributed training.",
+    "prerequisites": ["skill_numpy", "skill_deep_learning"],
+    "complexity_level": "Intermediate"
+  },
+  {
+    "id": "skill_computer_vision",
+    "name": "Computer Vision",
+    "category": "Vision & Perception",
+    "description": "Convolutional Neural Networks (CNNs), feature extraction, image classification, pooling, receptive fields, and visual representations.",
+    "prerequisites": ["skill_deep_learning", "skill_pytorch"],
+    "complexity_level": "Advanced"
+  },
+  {
+    "id": "skill_opencv",
+    "name": "OpenCV",
+    "category": "Vision & Perception",
+    "description": "Image filtering, edge detection (Canny, Sobel), color spaces, geometric transformations, contour analysis, and video processing streams.",
+    "prerequisites": ["skill_python", "skill_numpy"],
+    "complexity_level": "Intermediate"
+  },
+  {
+    "id": "skill_object_detection",
+    "name": "Object Detection & Segmentation",
+    "category": "Vision & Perception",
+    "description": "YOLO, Faster R-CNN, SSD, Mask R-CNN, bounding box regression, IoU, NMS, mAP evaluation, and semantic/instance segmentation.",
+    "prerequisites": ["skill_computer_vision", "skill_opencv"],
+    "complexity_level": "Advanced"
+  },
+  {
+    "id": "skill_vision_transformers",
+    "name": "Vision Transformers",
+    "category": "Vision & Perception",
+    "description": "Patch extraction, self-attention in vision (ViT, Swin), multimodality (CLIP, DALL-E, Segment Anything).",
+    "prerequisites": ["skill_computer_vision", "skill_pytorch"],
+    "complexity_level": "Advanced"
+  },
+  {
+    "id": "skill_nlp",
+    "name": "Natural Language Processing",
+    "category": "Language Models",
+    "description": "Tokenization, word embeddings (Word2Vec), RNNs, LSTMs, Transformers, Attention mechanisms, and BERT.",
+    "prerequisites": ["skill_deep_learning", "skill_pytorch"],
+    "complexity_level": "Intermediate"
+  },
+  {
+    "id": "skill_llms_rag",
+    "name": "LLMs & RAG",
+    "category": "Generative AI",
+    "description": "Prompt engineering, Vector DBs, embeddings, semantic search, LangChain, LlamaIndex, RAG architectures, and fine-tuning (LoRA).",
+    "prerequisites": ["skill_nlp", "skill_python"],
+    "complexity_level": "Advanced"
+  },
+  {
+    "id": "skill_mlops_deployment",
+    "name": "MLOps & Model Deployment",
+    "category": "Engineering & MLOps",
+    "description": "REST API model serving (FastAPI/ONNX), model quantization, Docker containerization, CI/CD for ML, latency profiling, and edge deployment.",
+    "prerequisites": ["skill_python", "skill_deep_learning"],
+    "complexity_level": "Advanced"
+  },
+  {
+    "id": "skill_sql",
+    "name": "SQL & Relational Databases",
+    "category": "Data Engineering",
+    "description": "Complex queries, window functions, indexing, schema design, and query optimization.",
+    "prerequisites": [],
+    "complexity_level": "Beginner"
+  },
+  {
+    "id": "skill_data_visualization",
+    "name": "Data Visualization & EDA",
+    "category": "Data Science",
+    "description": "Exploratory data analysis, Matplotlib, Seaborn, Plotly, interactive dashboards, and statistical storytelling.",
+    "prerequisites": ["skill_python", "skill_pandas"],
+    "complexity_level": "Beginner"
+  },
+  {
+    "id": "skill_fastapi",
+    "name": "FastAPI & Backend Services",
+    "category": "Backend Engineering",
+    "description": "Async endpoints, Pydantic validation, dependency injection, middleware, Swagger docs, and microservices.",
+    "prerequisites": ["skill_python"],
+    "complexity_level": "Intermediate"
+  },
+  {
+    "id": "skill_docker",
+    "name": "Docker & Containerization",
+    "category": "Engineering & MLOps",
+    "description": "Dockerfiles, multi-stage builds, container networks, docker-compose, and isolated execution environments.",
+    "prerequisites": [],
+    "complexity_level": "Intermediate"
+  },
+  {
+    "id": "skill_react_typescript",
+    "name": "React & TypeScript",
+    "category": "Frontend Engineering",
+    "description": "Component lifecycle, hooks, state management, strong typing, Next.js App router, and modern UI architectures.",
+    "prerequisites": [],
+    "complexity_level": "Intermediate"
+  },
+  {
+    "id": "skill_applied_projects",
+    "name": "Portfolio & Applied Projects",
+    "category": "Applied Capstone",
+    "description": "End-to-end production pipelines, clean code architecture, Git version control, technical documentation, and benchmarking.",
+    "prerequisites": ["skill_python"],
+    "complexity_level": "Advanced"
+  }
+]
