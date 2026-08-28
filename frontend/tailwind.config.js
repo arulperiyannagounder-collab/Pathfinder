@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  darkMode: ["class"],
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -8,54 +9,66 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        background: "#F8FAFC", // Crisp clean light background
-        foreground: "#0F172A", // Deep readable slate
-        card: {
-          DEFAULT: "#FFFFFF",
-          hover: "#F8FAFC",
-          border: "#E2E8F0",
+        background: {
+          DEFAULT: "var(--background)",
+          subtle: "var(--background-subtle)",
+          card: "var(--background-card)",
+          cardHover: "var(--background-card-hover)",
+        },
+        foreground: {
+          DEFAULT: "var(--foreground)",
+          muted: "var(--foreground-muted)",
+          subtle: "var(--foreground-subtle)",
         },
         primary: {
-          DEFAULT: "#059669", // Emerald 600
-          hover: "#047857",   // Emerald 700
-          light: "#ECFDF5",   // Emerald 50
-          glow: "rgba(5, 150, 105, 0.2)",
-        },
-        secondary: {
-          DEFAULT: "#0D9488", // Teal 600
-          hover: "#0F766E",
-          light: "#F0FDFA",
-          glow: "rgba(13, 148, 136, 0.2)",
+          DEFAULT: "var(--primary)",
+          hover: "var(--primary-hover)",
+          light: "var(--primary-light)",
+          border: "var(--primary-border)",
         },
         accent: {
-          emerald: "#10B981", // Success / Satisfied
-          amber: "#D97706",   // Warning / Moderate gap
-          rose: "#E11D48",    // Critical gap / Struggling
-          indigo: "#4F46E5",
+          zinc: "#71717A",
+          cyan: "#06B6D4",
+          emerald: "#10B981",
+          amber: "#F59E0B",
+          rose: "#EF4444",
         },
-        border: "#E2E8F0",
-        muted: {
-          DEFAULT: "#64748B",
-          foreground: "#64748B",
+        border: {
+          DEFAULT: "var(--border)",
+          subtle: "var(--border-subtle)",
+          active: "var(--primary)",
         },
       },
-      backgroundImage: {
-        "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
+      fontFamily: {
+        sans: [
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "Segoe UI",
+          "Roboto",
+          "Inter",
+          "Helvetica Neue",
+          "Arial",
+          "sans-serif",
+        ],
+        mono: [
+          "ui-monospace",
+          "SFMono-Regular",
+          "Menlo",
+          "Monaco",
+          "Consolas",
+          "Liberation Mono",
+          "monospace",
+        ],
+      },
+      borderRadius: {
+        "2xl": "1rem",
+        "3xl": "1.5rem",
       },
       boxShadow: {
-        'green-glow': '0 4px 20px -2px rgba(16, 185, 129, 0.25)',
-        'card-soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
-      },
-      animation: {
-        "pulse-glow": "pulseGlow 2.5s infinite ease-in-out",
-      },
-      keyframes: {
-        pulseGlow: {
-          "0%, 100%": { opacity: 0.7, transform: "scale(1)" },
-          "50%": { opacity: 1, transform: "scale(1.02)" },
-        },
+        card: "var(--shadow-card)",
+        glow: "var(--shadow-glow)",
       },
     },
   },
   plugins: [],
-}
+};

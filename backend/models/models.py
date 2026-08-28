@@ -40,6 +40,10 @@ class User(Base):
     id = Column(String, primary_key=True, index=True)
     email = Column(String, unique=True, index=True, nullable=True)
     full_name = Column(String, nullable=False)
+    password_hash = Column(String, nullable=True, default="password123")
+    theme_preference = Column(String, default="light") # "light" (Emerald Green & White) or "dark"
+    role_title = Column(String, nullable=True)
+    avatar_initials = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     
     profile = relationship("LearnerProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")

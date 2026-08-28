@@ -4,10 +4,10 @@ import React, { useState } from "react";
 import { ProfileIntakeRequest, ProfileIntakeResponse, TargetRole } from "@/types";
 import { Button } from "./ui/Button";
 import { Badge } from "./ui/Badge";
+import { PathFinderLogo } from "./ui/PathFinderLogo";
 import {
   X,
   Compass,
-  Sparkles,
   Bot,
   ArrowRight,
   CheckCircle2,
@@ -18,7 +18,7 @@ import {
 interface OnboardingModalProps {
   isOpen: boolean;
   onClose: () => void;
-  roles: TargetRole[];
+  roles: any[];
   onIntakeComplete: (data: ProfileIntakeResponse) => void;
   onRunIntake: (req: ProfileIntakeRequest) => Promise<ProfileIntakeResponse | null>;
 }
@@ -59,6 +59,7 @@ export function OnboardingModal({
     }
   };
 
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
       <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
@@ -66,8 +67,8 @@ export function OnboardingModal({
         {/* Header */}
         <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center shadow-md shadow-emerald-500/20">
-              <Compass className="h-5 w-5 text-white" />
+            <div className="h-9 w-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center p-1 shadow-xs">
+              <PathFinderLogo size={28} variant="original" />
             </div>
             <div>
               <h3 className="text-lg font-bold text-slate-900 tracking-tight">
@@ -93,7 +94,7 @@ export function OnboardingModal({
           {/* Conversational Statement */}
           <div className="space-y-2">
             <label className="text-xs font-mono uppercase text-slate-500 font-medium flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+              <Bot className="h-3.5 w-3.5 text-emerald-600" />
               <span>Tell PathFinder About Yourself (AI Parsed)</span>
             </label>
             <textarea
@@ -112,20 +113,24 @@ export function OnboardingModal({
               <span>Target Role Selection</span>
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {roles.slice(0, 8).map((r) => (
-                <button
-                  key={r.id}
-                  onClick={() => setSelectedRole(r.id)}
-                  className={`p-2.5 rounded-xl border text-left transition-all text-xs cursor-pointer ${
-                    selectedRole === r.id
-                      ? "border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold shadow-xs"
-                      : "border-slate-200 bg-white text-slate-700 hover:border-emerald-300"
-                  }`}
-                >
-                  <div className="font-medium truncate">{r.name}</div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">{r.category}</div>
-                </button>
-              ))}
+              {roles.slice(0, 8).map((r) => {
+                const roleId = r.role_id || r.id;
+                const roleName = r.role_name || r.name;
+                return (
+                  <button
+                    key={roleId}
+                    onClick={() => setSelectedRole(roleId)}
+                    className={`p-2.5 rounded-xl border text-left transition-all text-xs cursor-pointer ${
+                      selectedRole === roleId
+                        ? "border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold shadow-xs"
+                        : "border-slate-200 bg-white text-slate-700 hover:border-emerald-300"
+                    }`}
+                  >
+                    <div className="font-medium truncate">{roleName}</div>
+                    <div className="text-[10px] text-slate-500 mt-0.5">{r.category}</div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 

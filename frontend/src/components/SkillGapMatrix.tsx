@@ -3,12 +3,21 @@
 import React, { useState } from "react";
 import { SkillGapItem } from "@/types";
 import { Badge } from "./ui/Badge";
-import { ProgressMeter } from "./ui/ProgressMeter";
-import { ArrowUpRight, CheckCircle, ShieldAlert, Sparkles, Filter } from "lucide-react";
+import { Button } from "./ui/Button";
+import {
+  TrendingUp,
+  AlertTriangle,
+  CheckCircle,
+  HelpCircle,
+  ArrowUpRight,
+  Layers,
+  Filter
+} from "lucide-react";
+import { SkillBrandIcon } from "./ui/SkillBrandIcon";
 
 interface SkillGapMatrixProps {
   gaps: SkillGapItem[];
-  onSelectSkill?: (skill: SkillGapItem) => void;
+  onSelectSkill?: (gap: SkillGapItem) => void;
 }
 
 export function SkillGapMatrix({ gaps, onSelectSkill }: SkillGapMatrixProps) {
@@ -21,108 +30,147 @@ export function SkillGapMatrix({ gaps, onSelectSkill }: SkillGapMatrixProps) {
 
   return (
     <div className="space-y-4">
-      {/* Filters */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs">
+      {/* Category & Severity Filter Pills */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-2">
+        <div className="flex items-center gap-1.5 bg-background-subtle p-1 rounded-2xl border border-border text-xs">
           {["ALL", "CRITICAL", "MODERATE", "SATISFIED"].map((sev) => (
             <button
               key={sev}
               onClick={() => setFilterSeverity(sev)}
-              className={`px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-xl font-semibold transition-all cursor-pointer ${
                 filterSeverity === sev
-                  ? "bg-white text-emerald-800 font-semibold shadow-xs border border-slate-200/60"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-emerald-600 text-white shadow-xs"
+                  : "text-foreground-muted hover:text-foreground hover:bg-background-card"
               }`}
             >
-              {sev === "ALL" ? "All Skills" : sev.charAt(0) + sev.slice(1).toLowerCase()}
+              {sev === "ALL" ? "All Competencies" : sev}
             </button>
           ))}
         </div>
-        <span className="text-xs text-slate-500 font-mono">
-          Showing {filteredGaps.length} of {gaps.length}
+
+        <span className="text-xs font-mono text-foreground-subtle">
+          Showing {filteredGaps.length} of {gaps.length} competencies
         </span>
       </div>
 
-      {/* Table / List */}
-      <div className="space-y-2.5">
-        {filteredGaps.map((item) => {
-          const isCritical = item.gap_severity === "CRITICAL";
-          const isSatisfied = item.gap_severity === "SATISFIED";
+      {/* Table Container */}
+      <div className="overflow-x-auto rounded-2xl border border-border bg-background-card shadow-card">
+        <table className="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr className="border-b border-border bg-background-subtle text-foreground font-mono uppercase font-bold tracking-wider text-[11px]">
+              <th className="py-3 px-4">Competency</th>
+              <th className="py-3 px-4">Current Level (1-5)</th>
+              <th className="py-3 px-4">Target Benchmark</th>
+              <th className="py-3 px-4">Delta Gap</th>
+              <th className="py-3 px-4">Effective Capability</th>
+              <th className="py-3 px-4">Status</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {filteredGaps.map((item) => {
+              const isCritical = item.gap_severity === "CRITICAL";
+              const isModerate = item.gap_severity === "MODERATE";
+              const isSatisfied = item.gap_severity === "SATISFIED";
 
-          return (
-            <div
-              key={item.skill_id}
-              onClick={() => onSelectSkill?.(item)}
-              className="p-4 rounded-xl bg-white border border-slate-200 hover:border-emerald-500 hover:shadow-md transition-all cursor-pointer group"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2.5">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-center text-xs font-mono font-bold">
-                    #{item.priority_rank}
-                  </span>
-                  <div>
-                    <h4 className="text-sm font-semibold text-slate-900 group-hover:text-emerald-700 transition-colors flex items-center gap-2">
-                      {item.skill_name}
-                      <ArrowUpRight className="h-3.5 w-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-emerald-600" />
-                    </h4>
-                    <span className="text-[11px] text-slate-500">{item.category}</span>
-                  </div>
-                </div>
+              const currentLvl = Math.max(1, Math.min(5, Math.ceil(item.current_proficiency / 20)));
+              const targetLvl = Math.max(1, Math.min(5, Math.ceil(item.required_proficiency / 20)));
+              const deltaLvl = Math.max(0, targetLvl - currentLvl);
 
-                <div className="flex items-center gap-2">
-                  <Badge
-                    variant={isCritical ? "danger" : isSatisfied ? "success" : "warning"}
-                    size="sm"
-                  >
-                    {item.gap_severity}
-                  </Badge>
-                  {item.importance_weight > 1.2 && (
-                    <Badge variant="secondary" size="sm">
-                      High Priority
+              return (
+                <tr
+                  key={item.skill_id}
+                  onClick={() => onSelectSkill?.(item)}
+                  className="hover:bg-background-subtle/80 transition-colors cursor-pointer group"
+                >
+                  {/* Competency & Brand Icon */}
+                  <td className="py-3.5 px-4">
+                    <div className="flex items-center gap-3">
+                      <div className="h-8 w-8 rounded-xl bg-background-subtle border border-border flex items-center justify-center p-1.5 group-hover:scale-105 transition-transform shadow-xs">
+                        <SkillBrandIcon name={item.skill_name} className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <div className="font-bold text-foreground group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors flex items-center gap-1.5">
+                          <span>{item.skill_name}</span>
+                          <ArrowUpRight className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity text-emerald-500" />
+                        </div>
+                        <div className="text-[10px] text-foreground-subtle font-mono">
+                          {item.category}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+
+                  {/* Current Level 1-5 */}
+                  <td className="py-3.5 px-4 font-mono font-semibold text-foreground">
+                    <div className="flex items-center gap-1.5">
+                      <span className="px-2 py-0.5 rounded-lg bg-background-subtle border border-border text-xs font-bold">
+                        Lvl {currentLvl}
+                      </span>
+                      <span className="text-[10px] text-foreground-subtle font-bold">
+                        ({Math.round(item.current_proficiency)}%)
+                      </span>
+                    </div>
+                  </td>
+
+                  {/* Target Benchmark Level 1-5 */}
+                  <td className="py-3.5 px-4 font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                    <div className="flex items-center gap-1.5">
+                      <span className="px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                        Lvl {targetLvl}
+                      </span>
+                      <span className="text-[10px] text-foreground-subtle font-bold">
+                        ({Math.round(item.required_proficiency)}%)
+                      </span>
+                    </div>
+                  </td>
+
+                  {/* Delta Gap */}
+                  <td className="py-3.5 px-4 font-mono font-semibold">
+                    {deltaLvl > 0 ? (
+                      <span className="text-rose-600 dark:text-rose-400 font-bold">
+                        -{deltaLvl} Levels ({Math.round(item.gap_value)}% gap)
+                      </span>
+                    ) : (
+                      <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
+                        <CheckCircle className="h-3.5 w-3.5" />
+                        <span>Met (0 gap)</span>
+                      </span>
+                    )}
+                  </td>
+
+                  {/* Effective Capability Bar */}
+                  <td className="py-3.5 px-4 min-w-[140px]">
+                    <div className="space-y-1">
+                      <div className="h-2 w-full bg-slate-200 dark:bg-zinc-800 rounded-full overflow-hidden border border-border/80 p-[0.5px]">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${
+                            isSatisfied ? "bg-emerald-500" : isCritical ? "bg-rose-500" : "bg-amber-500"
+                          }`}
+                          style={{ width: `${item.current_proficiency}%` }}
+                        />
+                      </div>
+                      <div className="flex items-center justify-between text-[10px] font-mono text-foreground-subtle">
+                        <span>Current: {Math.round(item.current_proficiency)}%</span>
+                        <span>Target: {Math.round(item.required_proficiency)}%</span>
+                      </div>
+                    </div>
+                  </td>
+
+                  {/* Severity Badge */}
+                  <td className="py-3.5 px-4">
+                    <Badge
+                      variant={isCritical ? "danger" : isModerate ? "warning" : "success"}
+                      size="sm"
+                      className="font-bold uppercase font-mono"
+                    >
+                      {item.gap_severity}
                     </Badge>
-                  )}
-                </div>
-              </div>
-
-              {/* Progress comparison */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
-                <div>
-                  <ProgressMeter
-                    value={item.current_proficiency}
-                    label="Current Capability"
-                    variant={isSatisfied ? "emerald" : isCritical ? "rose" : "amber"}
-                    size="sm"
-                  />
-                </div>
-                <div>
-                  <ProgressMeter
-                    value={item.required_proficiency}
-                    label="Target Required"
-                    variant="teal"
-                    size="sm"
-                  />
-                </div>
-              </div>
-
-              {/* Prerequisites & Confidence */}
-              <div className="flex items-center justify-between mt-2.5 pt-2 text-[11px] text-slate-500 border-t border-slate-100">
-                <div>
-                  {item.prerequisites && item.prerequisites.length > 0 ? (
-                    <span>Prerequisites: {item.prerequisites.length} required</span>
-                  ) : (
-                    <span>No prerequisites</span>
-                  )}
-                </div>
-                <div className="font-mono">
-                  Evidence Confidence:{" "}
-                  <span className="font-semibold text-slate-800">
-                    {Math.round(item.confidence_score)}%
-                  </span>
-                </div>
-              </div>
-            </div>
-          );
-        })}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
     </div>
   );

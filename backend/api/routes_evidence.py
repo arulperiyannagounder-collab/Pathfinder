@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from backend.core.database import get_db
 from backend.models.models import (
+    Skill,
     SkillEvidence,
     EvidenceType,
     UserSkill,
@@ -86,14 +87,17 @@ def submit_evidence(req: EvidenceSubmissionRequest, db: Session = Depends(get_db
     role_id = profile.target_role_id if profile and profile.target_role_id else "role_cv_engineer"
     gap_result = skill_gap_engine.analyze_gaps(db=db, user_id=user_id, role_id=role_id)
 
+    skill_obj = db.query(Skill).filter(Skill.id == skill_id).first()
+    display_skill_name = skill_obj.name if skill_obj else skill_id
+
     return EvidenceSubmissionResponse(
         evidence_id=evidence_id,
         skill_id=skill_id,
-        skill_name=skill_id,
+        skill_name=display_skill_name,
         new_skill_confidence=round(user_skill.confidence_score, 1),
         new_overall_readiness=gap_result.readiness.overall_readiness,
         milestone_unlocked_ids=unlocked_milestones,
-        message=f"Evidence recorded! Skill confidence upgraded to {round(user_skill.confidence_score, 1)}%."
+        message=f"Evidence recorded! {display_skill_name} confidence upgraded to {round(user_skill.confidence_score, 1)}%."
     )
 
 @router.post("/update-milestone")

@@ -160,4 +160,21 @@ class RecommendationEngine:
         scored_resources.sort(key=lambda x: x.recommendation_score or 0.0, reverse=True)
         return scored_resources[:top_k]
 
+    def recommend_for_skill(
+        self,
+        db: Session,
+        user_id: str,
+        skill_id: str,
+        milestone_difficulty: str = "Intermediate",
+        max_hours: float = 15.0,
+        limit: int = 3
+    ) -> List[ResourceItem]:
+        return self.recommend_for_milestone(
+            db=db,
+            user_id=user_id,
+            target_skills=[skill_id],
+            top_k=limit
+        )
+
 recommendation_engine = RecommendationEngine()
+

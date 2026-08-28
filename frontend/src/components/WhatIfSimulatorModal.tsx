@@ -1,6 +1,4 @@
-"use client";
-
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { WhatIfSimulateResponse } from "@/types";
 import { Button } from "./ui/Button";
 import { Badge } from "./ui/Badge";
@@ -35,6 +33,23 @@ export function WhatIfSimulatorModal({
   const [simulationResult, setSimulationResult] = useState<WhatIfSimulateResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
 
+  // Debounced real-time simulation whenever sliders move
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      try {
+        const res = await onSimulate(weeklyHours, targetMonths);
+        setSimulationResult(res);
+      } finally {
+        setLoading(false);
+      }
+    }, 250);
+
+    return () => clearTimeout(timer);
+  }, [isOpen, weeklyHours, targetMonths, onSimulate]);
+
   if (!isOpen) return null;
 
   const handleRunSimulation = async () => {
@@ -46,6 +61,7 @@ export function WhatIfSimulatorModal({
       setLoading(false);
     }
   };
+
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">

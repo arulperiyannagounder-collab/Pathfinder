@@ -1,410 +1,628 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import {
-  GapAnalysisResponse,
-  LearningPathGraph,
-  MilestoneNode,
-  ProfileIntakeResponse,
-  TargetRole,
-  WhatIfSimulateResponse,
-  SkillGapItem
-} from "@/types";
-import { api } from "@/lib/api";
-import { Navigation } from "@/components/Navigation";
-import { ReadinessGauge } from "@/components/ReadinessGauge";
-import { SkillRadarChart } from "@/components/SkillRadarChart";
-import { SkillGapMatrix } from "@/components/SkillGapMatrix";
-import { RoadmapGraph } from "@/components/RoadmapGraph";
-import { MilestoneDrawer } from "@/components/MilestoneDrawer";
+import React, { useState, useEffect, useCallback } from "react";
+import { Navbar } from "@/components/layout/Navbar";
+import { Sidebar } from "@/components/layout/Sidebar";
+import { PageContainer } from "@/components/layout/PageContainer";
+import { OverviewDashboard } from "@/components/dashboard/OverviewDashboard";
 import { WhatIfSimulatorModal } from "@/components/WhatIfSimulatorModal";
 import { AssistantDrawer } from "@/components/AssistantDrawer";
 import { OnboardingModal } from "@/components/OnboardingModal";
+import { AuthModal } from "@/components/AuthModal";
+import { MilestoneDrawer } from "@/components/MilestoneDrawer";
+import { RoadmapGraph } from "@/components/RoadmapGraph";
+import { SkillGapMatrix } from "@/components/SkillGapMatrix";
+import { SkillRadarChart } from "@/components/SkillRadarChart";
+import { ReadinessGauge } from "@/components/ReadinessGauge";
+import { ResourceExplorer } from "@/components/ResourceExplorer";
+import { LearnerProfileView } from "@/components/profile/LearnerProfileView";
+import { GoalRealityModal } from "@/components/intelligence/GoalRealityModal";
+import { RecoveryPlannerModal } from "@/components/intelligence/RecoveryPlannerModal";
+import { PathDiffModal } from "@/components/intelligence/PathDiffModal";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
+import { Progress } from "@/components/ui/Progress";
 import {
   Compass,
-  Sparkles,
   Layers,
-  Activity,
-  AlertTriangle,
-  CheckCircle2,
-  PlayCircle,
-  Clock,
-  Sliders,
+  BarChart2,
+  BookOpen,
   TrendingUp,
+  Bot,
+  Sliders,
+  ExternalLink,
+  Search,
+  Filter,
+  CheckCircle2,
+  AlertTriangle,
+  RefreshCw,
+  Clock,
   ShieldCheck,
   Zap,
-  ArrowRight,
-  RefreshCw
+  Target,
+  UserCheck,
+  RotateCcw,
+  GitCompare,
+  Menu,
+  Sun,
+  Moon,
+  LogIn
 } from "lucide-react";
 
-export default function Home() {
-  const [activeTab, setActiveTab] = useState<string>("dashboard");
-  const [userId, setUserId] = useState<string>("user_demo_001");
-  const [targetRoleId, setTargetRoleId] = useState<string>("role_cv_engineer");
-  const [roles, setRoles] = useState<TargetRole[]>([]);
-  
-  // Data states
-  const [gapData, setGapData] = useState<GapAnalysisResponse | null>(null);
-  const [pathGraph, setPathGraph] = useState<LearningPathGraph | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [adaptationAlert, setAdaptationAlert] = useState<string | null>(null);
+import { api, getFallbackRoadmapGraph, getFallbackGapAnalysis } from "@/lib/api";
+import { intelligenceApi, getFallbackPathHealth, getFallbackBottlenecks, getFallbackRealityCheck, getFallbackNextAction, getFallbackRecovery, getFallbackPathDiff } from "@/lib/api/intelligence";
+import { teamAetosLearners, demoLearner, LearnerProfile } from "@/lib/demo-data/learner";
+import { demoSkills } from "@/lib/demo-data/skills";
+import { demoActivities, demoWeeklyGoals } from "@/lib/demo-data/activity";
+import { demoRoles } from "@/lib/demo-data/roles";
+import { StudyAuthPortal, CustomRegistrationData } from "@/components/StudyAuthPortal";
+import {
+  LearningPathGraph,
+  GapAnalysisResponse,
+  ProfileIntakeResponse,
+  MilestoneNode,
+  TargetRole
+} from "@/types";
+import {
+  PathHealthResponse,
+  BottleneckResponse,
+  BottleneckItem,
+  GoalRealityCheckResponse,
+  RealityCheckOption,
+  NextBestActionResponse,
+  MissedTimeRecoveryResponse,
+  RecoveryStrategy,
+  LearningPathDiffResponse
+} from "@/types/intelligence";
 
-  // Modals & Drawers
-  const [selectedMilestone, setSelectedMilestone] = useState<MilestoneNode | null>(null);
+export default function Home() {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [activeView, setActiveView] = useState<string>("overview");
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
   const [isSimulatorOpen, setIsSimulatorOpen] = useState<boolean>(false);
   const [isAssistantOpen, setIsAssistantOpen] = useState<boolean>(false);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(false);
-  const [isStruggleLoading, setIsStruggleLoading] = useState<boolean>(false);
+  const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [selectedMilestone, setSelectedMilestone] = useState<MilestoneNode | null>(null);
+  const [selectedWhyResource, setSelectedWhyResource] = useState<any | null>(null);
+  const [resourceFilter, setResourceFilter] = useState<string>("All");
 
-  // Initial Data Fetch
-  const loadData = async (targetUser = userId, targetRole = targetRoleId) => {
-    try {
-      setLoading(true);
-      const [rolesData, gapResult, graphResult] = await Promise.all([
-        api.getRoles(),
-        api.getGapAnalysis(targetUser, targetRole),
-        api.getPath(targetUser),
-      ]);
-      setRoles(rolesData);
-      setGapData(gapResult);
-      setPathGraph(graphResult);
-    } catch (err) {
-      console.error("Failed to load initial PathFinder data:", err);
-    } finally {
-      setLoading(false);
-    }
+  // Master State - Initialized to Team Aetos Lead (ARUL .P)
+  const defaultLearner = teamAetosLearners[0] || demoLearner;
+  const [activeLearner, setActiveLearner] = useState<LearnerProfile>(defaultLearner);
+  const [userId, setUserId] = useState<string>(defaultLearner.id);
+  const [learnerName, setLearnerName] = useState<string>(defaultLearner.name);
+  const [targetRoleId, setTargetRoleId] = useState<string>(defaultLearner.targetRoleId);
+  const [targetRoleName, setTargetRoleName] = useState<string>(defaultLearner.targetRole);
+  const [weeklyHours, setWeeklyHours] = useState<number>(defaultLearner.weeklyAvailabilityHours);
+  const [deadlineMonths, setDeadlineMonths] = useState<number>(Math.round(defaultLearner.timelineMonths));
+  const [deadlineWeeks, setDeadlineWeeks] = useState<number>(defaultLearner.timelineWeeks || 10);
+
+  const [roles, setRoles] = useState<TargetRole[]>(demoRoles as any);
+  const [roadmap, setRoadmap] = useState<LearningPathGraph | null>(null);
+  const [gapAnalysis, setGapAnalysis] = useState<GapAnalysisResponse | null>(null);
+
+  // 🧭 Intelligence Layer State
+  const [pathHealth, setPathHealth] = useState<PathHealthResponse | null>(null);
+  const [bottleneck, setBottleneck] = useState<BottleneckItem | null>(null);
+  const [nextAction, setNextAction] = useState<NextBestActionResponse | null>(null);
+  const [realityCheck, setRealityCheck] = useState<GoalRealityCheckResponse | null>(null);
+  const [recoveryData, setRecoveryData] = useState<MissedTimeRecoveryResponse | null>(null);
+  const [pathDiffData, setPathDiffData] = useState<LearningPathDiffResponse | null>(null);
+
+  // Modals for Intelligence Layer
+  const [isRealityModalOpen, setIsRealityModalOpen] = useState<boolean>(false);
+  const [isRecoveryModalOpen, setIsRecoveryModalOpen] = useState<boolean>(false);
+  const [isDiffModalOpen, setIsDiffModalOpen] = useState<boolean>(false);
+
+  // In-Canvas Delay Simulation State
+  const [isSimulatingDelay, setIsSimulatingDelay] = useState<boolean>(false);
+  const [simulatedDelayWeeks, setSimulatedDelayWeeks] = useState<number>(1.5);
+  const [simulatedDirectIds, setSimulatedDirectIds] = useState<string[]>([]);
+  const [simulatedIndirectIds, setSimulatedIndirectIds] = useState<string[]>([]);
+
+  const [isLiveBackend, setIsLiveBackend] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isStrugglingLoading, setIsStrugglingLoading] = useState<boolean>(false);
+  const [toast, setToast] = useState<{ message: string; type: "success" | "warning" | "info" } | null>(null);
+
+  const showToast = (message: string, type: "success" | "warning" | "info" = "success") => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 6000);
   };
 
+  // Synchronize theme on mount from localStorage or system preference
   useEffect(() => {
-    loadData();
+    const savedTheme = localStorage.getItem("pathfinder-theme") as "light" | "dark" | null;
+    if (savedTheme === "dark") {
+      setTheme("dark");
+      document.documentElement.classList.add("dark");
+    } else if (savedTheme === "light") {
+      setTheme("light");
+      document.documentElement.classList.remove("dark");
+    }
   }, []);
 
-  // Handlers
-  const handleIntakeComplete = (profile: ProfileIntakeResponse) => {
-    setUserId(profile.user_id);
-    setTargetRoleId(profile.target_role_id);
-    loadData(profile.user_id, profile.target_role_id);
-    setAdaptationAlert(`Skill Twin initialized! Target role set to ${profile.target_role_name}.`);
-  };
-
-  const handleTriggerStruggle = async (milestone: MilestoneNode) => {
-    if (!pathGraph) return;
-    setIsStruggleLoading(true);
-    try {
-      const result = await api.reportStruggle({
-        user_id: userId,
-        path_id: pathGraph.path_id,
-        milestone_id: milestone.node_id,
-        struggle_details: "Learner reported prerequisite difficulty with tensor operations.",
-      });
-
-      setPathGraph(result.updated_graph);
-      setAdaptationAlert(result.explanation);
-
-      // Select the newly inserted remediation node
-      if (result.remediation_nodes && result.remediation_nodes.length > 0) {
-        setSelectedMilestone(result.remediation_nodes[0]);
-      } else {
-        setSelectedMilestone(null);
-      }
-    } catch (err: any) {
-      alert(`Adaptation error: ${err.message}`);
-    } finally {
-      setIsStruggleLoading(false);
+  // Theme Toggle Function (Monochrome Dark <-> Emerald Light)
+  const toggleTheme = () => {
+    const nextTheme = theme === "light" ? "dark" : "light";
+    setTheme(nextTheme);
+    localStorage.setItem("pathfinder-theme", nextTheme);
+    if (nextTheme === "dark") {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
     }
   };
 
+  // Fetch Intelligence Layer Data
+  const refreshIntelligenceData = useCallback(async (currentUserId: string, pathId?: string) => {
+    try {
+      const [h, b, r, na, rec, diff] = await Promise.all([
+        intelligenceApi.getPathHealth(currentUserId, pathId),
+        intelligenceApi.getBottlenecks(currentUserId, pathId),
+        intelligenceApi.runRealityCheck(currentUserId, pathId),
+        intelligenceApi.getNextBestAction(currentUserId, pathId),
+        intelligenceApi.getRecoveryOptions(currentUserId, pathId),
+        intelligenceApi.getPathDiff(currentUserId, pathId),
+      ]);
+
+      setPathHealth(h);
+      setBottleneck(b.primary_bottleneck || null);
+      setRealityCheck(r);
+      setNextAction(na);
+      setRecoveryData(rec);
+      setPathDiffData(diff);
+    } catch {
+      setPathHealth(getFallbackPathHealth(currentUserId));
+      setBottleneck(getFallbackBottlenecks(currentUserId).primary_bottleneck || null);
+      setRealityCheck(getFallbackRealityCheck(currentUserId));
+      setNextAction(getFallbackNextAction(currentUserId));
+      setRecoveryData(getFallbackRecovery(currentUserId));
+      setPathDiffData(getFallbackPathDiff(currentUserId));
+    }
+  }, []);
+
+  // Handle Team Aetos Learner Switch / Login
+  const handleSelectLearner = async (learner: LearnerProfile, shouldAuthenticate = false) => {
+    setActiveLearner(learner);
+    setUserId(learner.id);
+    setLearnerName(learner.name);
+    setTargetRoleId(learner.targetRoleId);
+    setTargetRoleName(learner.targetRole);
+    setWeeklyHours(learner.weeklyAvailabilityHours);
+    setDeadlineMonths(Math.round(learner.timelineMonths));
+    setDeadlineWeeks(learner.timelineWeeks);
+
+    // Refresh dynamic data for selected persona
+    setRoadmap(getFallbackRoadmapGraph(learner.targetRole));
+    setGapAnalysis(getFallbackGapAnalysis(learner.id, learner.targetRole));
+    await refreshIntelligenceData(learner.id);
+
+    // Reset any ongoing simulation
+    setIsSimulatingDelay(false);
+    setSimulatedDirectIds([]);
+    setSimulatedIndirectIds([]);
+
+    if (shouldAuthenticate) {
+      setIsAuthenticated(true);
+      showToast(`Welcome back, ${learner.name}! Launching ${learner.targetRole} DAG.`);
+    } else {
+      showToast(`Switched active learner to ${learner.name} (${learner.college})`);
+    }
+  };
+
+  // Enhanced Custom student registration with Course Details & Skill Level
+  const handleRegisterCustomEnhanced = (data: CustomRegistrationData) => {
+    const baseReadiness =
+      data.level === "Beginner" ? 32 : data.level === "Intermediate" ? 54 : 76;
+
+    const newLearner: LearnerProfile = {
+      id: `learner_${Date.now()}`,
+      name: data.name,
+      college: data.college,
+      currentRoleOrEducation: `${data.level} Learner • ${data.college}`,
+      targetRole: data.targetRole,
+      targetRoleId: `role_${data.targetRole.toLowerCase().replace(/[^a-z0-9]/g, "_")}`,
+      weeklyAvailabilityHours: data.weeklyHours,
+      timelineMonths: Math.round(data.timelineWeeks / 4),
+      timelineWeeks: data.timelineWeeks,
+      weeksRemaining: data.timelineWeeks * 0.75,
+      careerReadinessScore: baseReadiness,
+      weeklyHoursCompleted: 0,
+      weeklyHoursTarget: data.weeklyHours,
+      criticalGapsCount: data.level === "Beginner" ? 4 : data.level === "Intermediate" ? 3 : 2,
+      completedMilestonesCount: data.level === "Advanced" ? 2 : data.level === "Intermediate" ? 1 : 0,
+      totalMilestonesCount: 6,
+      activePhase: "Phase 1 Foundations",
+      activeFocusTitle: `Phase 1 Foundations - ${data.targetRole} Core`,
+      activeFocusDeliverables: [
+        `${data.level} Diagnostic Assessment`,
+        `Hands-on Scaffolded Lab: ${data.targetRole.split(" ")[0]} Fundamentals`,
+      ],
+      priorityGaps: [
+        {
+          skillName: data.priorSkills[0] || "Foundations",
+          currentLevel: data.level === "Beginner" ? 1 : data.level === "Intermediate" ? 2 : 4,
+          targetLevel: 5,
+          category: "Core",
+          severity: "CRITICAL",
+        },
+        {
+          skillName: data.priorSkills[1] || "Applied Architecture",
+          currentLevel: data.level === "Beginner" ? 1 : data.level === "Intermediate" ? 3 : 4,
+          targetLevel: 5,
+          category: "Engineering",
+          severity: "CRITICAL",
+        },
+      ],
+      summary: `${data.level} learning twin initialized for ${data.name} targeting ${data.targetRole} with ${data.weeklyHours}h/week study pace.`,
+      currentMilestoneId: "node_custom_init",
+    };
+
+    handleSelectLearner(newLearner, true);
+  };
+
+  // Initial Data Fetching
+  const loadInitialData = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      // 1. Health check
+      const healthy = await api.checkBackendHealth();
+      setIsLiveBackend(healthy);
+
+      // 2. Fetch roles
+      const fetchedRoles = await api.getRoles();
+      if (fetchedRoles && fetchedRoles.length > 0) {
+        setRoles(fetchedRoles);
+      }
+
+      // 3. Fetch profile
+      const profile = await api.getProfile(userId);
+      if (profile) {
+        setLearnerName(profile.full_name || activeLearner.name);
+        setTargetRoleId(profile.target_role_id || activeLearner.targetRoleId);
+        setTargetRoleName(profile.target_role_name || activeLearner.targetRole);
+        setWeeklyHours(profile.weekly_study_hours || activeLearner.weeklyAvailabilityHours);
+      }
+
+      // 4. Fetch roadmap DAG
+      const pathGraph = await api.getPath(userId);
+      setRoadmap(pathGraph);
+
+      // 5. Fetch gap analysis
+      const gaps = await api.getGapAnalysis(userId, profile?.target_role_id || targetRoleId);
+      setGapAnalysis(gaps);
+
+      // 6. Refresh Intelligence Layer
+      await refreshIntelligenceData(userId, pathGraph?.path_id);
+    } catch (err: any) {
+      console.warn("Using graceful fallback data:", err);
+      setRoadmap(getFallbackRoadmapGraph(targetRoleName));
+      setGapAnalysis(getFallbackGapAnalysis(userId, targetRoleName));
+      await refreshIntelligenceData(userId);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [userId, targetRoleId, targetRoleName, activeLearner, refreshIntelligenceData]);
+
+  useEffect(() => {
+    loadInitialData();
+  }, [loadInitialData]);
+
+  // Handler 1: Onboarding Intake Submit
+  const handleRunIntake = async (req: any): Promise<ProfileIntakeResponse | null> => {
+    try {
+      const intakeRes = await api.intakeProfile({
+        ...req,
+        user_id: userId,
+        full_name: learnerName,
+      });
+
+      if (intakeRes) {
+        setLearnerName(intakeRes.full_name);
+        setTargetRoleId(intakeRes.target_role_id);
+        setTargetRoleName(intakeRes.target_role_name);
+        setWeeklyHours(intakeRes.weekly_study_hours);
+
+        const newGraph = await api.generatePath(userId, intakeRes.target_role_id);
+        setRoadmap(newGraph);
+
+        const newGaps = await api.getGapAnalysis(userId, intakeRes.target_role_id);
+        setGapAnalysis(newGaps);
+
+        await refreshIntelligenceData(userId, newGraph.path_id);
+        showToast(`Intake complete! Personalized learning path for ${intakeRes.target_role_name} generated.`);
+        return intakeRes;
+      }
+      return null;
+    } catch (err: any) {
+      showToast(`Intake: ${err.message}`, "warning");
+      return null;
+    }
+  };
+
+  // Handler 2: Struggle / Adaptive Recovery
+  const handleTriggerStruggle = async (milestone: MilestoneNode, reason?: string) => {
+    setIsStrugglingLoading(true);
+    try {
+      const struggleReason = reason || "Prerequisites friction and difficulty";
+      const res = await api.reportStruggle({
+        user_id: userId,
+        path_id: roadmap?.path_id || "path_active",
+        milestone_id: milestone.node_id || milestone.id,
+        struggle_details: struggleReason,
+      });
+
+      if (res && res.updated_graph) {
+        setRoadmap(res.updated_graph);
+        await refreshIntelligenceData(userId, res.updated_graph.path_id);
+        showToast(res.explanation || `Adaptive recovery track inserted for ${milestone.title} (+4.0 hrs).`);
+      }
+    } catch (err: any) {
+      showToast(`Adaptive recovery note: ${err.message}`, "info");
+    } finally {
+      setIsStrugglingLoading(false);
+      setSelectedMilestone(null);
+    }
+  };
+
+  // Handler 3: Evidence Submission
   const handleSubmitEvidence = async (milestone: MilestoneNode, skillId: string, type: string, score = 88.0) => {
     try {
       const res = await api.submitEvidence({
         user_id: userId,
         skill_id: skillId,
-        milestone_id: milestone.id,
-        evidence_type: type as any,
-        title: `Mastery Verification Lab (${type})`,
-        score: score,
+        milestone_id: milestone.node_id || milestone.id,
+        evidence_type: (type as any) || "quiz",
+        title: `${milestone.title} Verified Assessment`,
+        score,
       });
 
-      await loadData();
-      setAdaptationAlert(`Evidence verified: ${res.message} Readiness increased to ${Math.round(res.new_overall_readiness)}%.`);
-    } catch (err: any) {
-      alert(`Evidence submission error: ${err.message}`);
-    }
-  };
+      if (res) {
+        showToast(res.message || `Evidence verified! Skill confidence upgraded to ${res.new_skill_confidence}%.`);
+        
+        // Optimistic local update
+        setRoadmap(prev => {
+          if (!prev) return prev;
+          const updatedNodes = prev.nodes.map(n => {
+            if (n.id === milestone.id || n.node_id === milestone.node_id) {
+              return { ...n, status: "COMPLETED" as any };
+            }
+            return n;
+          });
+          return { ...prev, nodes: updatedNodes };
+        });
 
-  const handleCompleteMilestone = async (milestone: MilestoneNode) => {
-    try {
-      await api.updateMilestoneStatus(userId, milestone.id, "COMPLETED");
-      await loadData();
+        // Update learner profile completed counts
+        setActiveLearner(prev => ({
+          ...prev,
+          completedMilestonesCount: Math.min(prev.totalMilestonesCount, prev.completedMilestonesCount + 1),
+          careerReadinessScore: Math.min(100, prev.careerReadinessScore + 12),
+        }));
+
+        await refreshIntelligenceData(userId);
+      }
+    } catch (err: any) {
+      showToast(`Evidence: ${err.message}`, "info");
+    } finally {
       setSelectedMilestone(null);
-      setAdaptationAlert(`Milestone '${milestone.title}' marked as completed! Downstream nodes unlocked.`);
-    } catch (err: any) {
-      alert(`Error updating milestone: ${err.message}`);
     }
   };
 
-  const currentMilestone = pathGraph?.nodes.find((n) => n.status === "IN_PROGRESS") || pathGraph?.nodes[0];
+  // Handler 4: Milestone Completion
+  const handleCompleteMilestone = (milestone: MilestoneNode) => {
+    setRoadmap(prev => {
+      if (!prev) return prev;
+      const updatedNodes = prev.nodes.map(n => {
+        if (n.id === milestone.id || n.node_id === milestone.node_id) {
+          return { ...n, status: "COMPLETED" as any };
+        }
+        return n;
+      });
+      return { ...prev, nodes: updatedNodes };
+    });
+
+    setActiveLearner(prev => ({
+      ...prev,
+      completedMilestonesCount: Math.min(prev.totalMilestonesCount, prev.completedMilestonesCount + 1),
+      careerReadinessScore: Math.min(100, prev.careerReadinessScore + 10),
+    }));
+
+    showToast(`Mastered milestone: ${milestone.title}!`);
+    setSelectedMilestone(null);
+  };
+
+  // 🧭 Handler 5: Simulate Delay in DAG Roadmap
+  const handleSimulateDelay = async (bItem: BottleneckItem) => {
+    setActiveView("roadmap");
+    setIsSimulatingDelay(true);
+    try {
+      const res = await intelligenceApi.simulateImpact(userId, bItem.milestone_id, simulatedDelayWeeks, roadmap?.path_id);
+      setSimulatedDirectIds(res.direct_affected_node_ids);
+      setSimulatedIndirectIds(res.indirect_affected_node_ids);
+      showToast(`Simulating ${simulatedDelayWeeks}w delay on ${bItem.skill_name}: highlighted affected nodes.`);
+    } catch {
+      setSimulatedDirectIds(["node_dl", "node_pytorch"]);
+      setSimulatedIndirectIds(["node_yolo", "node_capstone"]);
+    }
+  };
+
+  const handleDelayWeeksChange = async (weeks: number) => {
+    setSimulatedDelayWeeks(weeks);
+    if (!bottleneck) return;
+    try {
+      const res = await intelligenceApi.simulateImpact(userId, bottleneck.milestone_id, weeks, roadmap?.path_id);
+      setSimulatedDirectIds(res.direct_affected_node_ids);
+      setSimulatedIndirectIds(res.indirect_affected_node_ids);
+    } catch {
+      // fallback
+    }
+  };
+
+  const handleResetSimulation = () => {
+    setIsSimulatingDelay(false);
+    setSimulatedDirectIds([]);
+    setSimulatedIndirectIds([]);
+    showToast("Reset simulation. Restored original roadmap DAG.");
+  };
+
+  // 🧭 Handler 6: Apply Recovery Plan
+  const handleApplyRecoveryStrategy = async (strat: RecoveryStrategy) => {
+    try {
+      const res = await intelligenceApi.applyRecoveryPlan(userId, strat.strategy_id, roadmap?.path_id);
+      setWeeklyHours(res.new_weekly_hours);
+      setActiveLearner(prev => ({
+        ...prev,
+        weeklyAvailabilityHours: res.new_weekly_hours,
+        timelineWeeks: res.new_timeline_weeks,
+      }));
+      showToast(res.message, "success");
+      await refreshIntelligenceData(userId);
+    } catch (err: any) {
+      showToast(`Recovery update: ${err.message}`, "info");
+    }
+  };
+
+  // 🧭 Handler 7: Execute Next Best Action
+  const handleExecuteNextAction = (action: NextBestActionResponse) => {
+    showToast(`Launching ${action.title} (${action.estimated_minutes} min)...`);
+    const targetM = roadmap?.nodes.find(n => n.title.includes(action.skill_name) || n.node_id === "node_la") || null;
+    if (targetM) {
+      setSelectedMilestone(targetM);
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-background text-foreground flex flex-col selection:bg-emerald-500 dark:selection:bg-white dark:selection:text-black selection:text-white transition-colors duration-300">
       
-      {/* Top Mission Control Navigation */}
-      <Navigation
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        readinessScore={gapData?.readiness.overall_readiness || 0}
-        targetRoleName={gapData?.target_role_name || "Computer Vision Engineer"}
+      {/* 🧭 Fixed Left Navigation Sidebar (Stays fixed when page scrolls) */}
+      <Sidebar
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+        activeView={activeView}
+        onNavigate={(view) => setActiveView(view)}
+        activeLearner={activeLearner}
+        onSelectLearner={(learner) => handleSelectLearner(learner)}
+        onOpenWhatIf={() => setIsSimulatorOpen(true)}
         onOpenAssistant={() => setIsAssistantOpen(true)}
-        onOpenOnboarding={() => setIsOnboardingOpen(true)}
+        onOpenAuth={() => setIsAuthOpen(true)}
+        isLiveBackend={isLiveBackend}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
 
-      {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      {/* Main Content Area (Offset by fixed sidebar on large screens) */}
+      <div className="flex-1 lg:pl-64 xl:pl-72 flex flex-col min-w-0 transition-all duration-300">
         
-        {/* Adaptation & System Alert Banner */}
-        {adaptationAlert && (
-          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 shadow-sm backdrop-blur-md flex items-center justify-between gap-4 animate-in fade-in duration-300">
-            <div className="flex items-center gap-3">
-              <div className="h-8 w-8 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center shrink-0">
-                <Sparkles className="h-4 w-4 text-emerald-700" />
-              </div>
-              <p className="text-xs text-emerald-950 leading-relaxed font-sans font-medium">
-                {adaptationAlert}
-              </p>
-            </div>
+        {/* Mobile Topbar (Shown only on small screens < lg) */}
+        <header className="lg:hidden sticky top-0 z-30 w-full border-b border-border bg-background-card/90 backdrop-blur-md px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
             <button
-              onClick={() => setAdaptationAlert(null)}
-              className="text-xs text-slate-500 hover:text-slate-900 px-2 py-1 rounded-lg bg-white border border-slate-200 shadow-2xs cursor-pointer"
+              onClick={() => setIsSidebarOpen(true)}
+              className="p-2 rounded-2xl border border-border bg-background-subtle text-foreground hover:bg-background-card transition-colors cursor-pointer"
+              aria-label="Open Navigation Sidebar"
             >
-              Dismiss
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="flex items-center gap-2">
+              <div className="h-8 w-8 rounded-xl bg-white border border-emerald-200/80 flex items-center justify-center p-1 shadow-xs">
+                <img src="/logo.png" alt="PathFinder Logo" className="h-full w-full object-contain" />
+              </div>
+              <span className="font-extrabold text-sm tracking-tight text-foreground font-mono">
+                PathFinder
+              </span>
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            {/* Theme Toggle */}
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-2xl border border-border bg-background-subtle text-foreground cursor-pointer hover:bg-background-card"
+              title="Toggle theme"
+            >
+              {theme === "light" ? <Sun className="h-4 w-4 text-amber-500" /> : <Moon className="h-4 w-4 text-white" />}
+            </button>
+            
+            {/* Auth Button */}
+            <button
+              onClick={() => setIsAuthOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-emerald-600 dark:bg-white text-white dark:text-black text-xs font-semibold shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform"
+            >
+              <LogIn className="h-3.5 w-3.5" />
+              <span>Log In</span>
             </button>
           </div>
-        )}
+        </header>
 
-        {/* Hero Concept Statement */}
-        <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 border border-emerald-100 bg-gradient-to-r from-emerald-50 via-white to-teal-50 shadow-sm">
-          <div className="relative z-10 max-w-3xl space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-200 text-xs font-mono text-emerald-800 font-semibold">
-              <Compass className="h-3.5 w-3.5" />
-              <span>AI-POWERED PERSONALIZED LEARNING PATH RECOMMENDER</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
-              “Your career doesn't need another course. <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-600">It needs a path.”</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl">
-              Deterministic skill-gap mapping, prerequisite DAG sequencing, verified evidence confidence, and automated recovery paths when you struggle.
-            </p>
-          </div>
-
-          <div className="absolute right-6 top-1/2 -translate-y-1/2 hidden lg:flex items-center gap-3">
-            <div className="p-4 rounded-2xl bg-white border border-emerald-200 shadow-sm text-right">
-              <div className="text-[10px] uppercase font-mono text-slate-500 font-semibold">Estimated Pace</div>
-              <div className="text-xl font-bold font-mono text-emerald-700">
-                {pathGraph?.weekly_hours || 10} hrs/wk
-              </div>
-              <div className="text-[11px] text-slate-500 font-medium">
-                ~{pathGraph?.estimated_weeks || 20} Weeks to Goal
-              </div>
-            </div>
+      {/* Floating Status Toast */}
+      {toast && (
+        <div className="fixed top-20 right-6 z-50 animate-in slide-in-from-top-4 fade-in duration-200">
+          <div className={`flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border backdrop-blur-md text-xs font-medium ${
+            toast.type === "warning"
+              ? "bg-amber-500/15 border-amber-500/40 text-amber-600 dark:text-amber-300"
+              : toast.type === "info"
+              ? "bg-teal-500/15 border-teal-500/40 text-teal-600 dark:text-teal-300"
+              : "bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-300"
+          }`}>
+            <span className="h-2 w-2 rounded-full bg-current animate-ping shrink-0" />
+            <span>{toast.message}</span>
           </div>
         </div>
+      )}
 
-        {/* TAB 1: MISSION CONTROL OVERVIEW */}
-        {activeTab === "dashboard" && (
-          <div className="space-y-6">
-            
-            {/* Top Grid: Next Milestone & Career Readiness Gauge */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              
-              {/* Active Milestone Hero Card */}
-              <div className="lg:col-span-2">
-                <Card glow className="h-full flex flex-col justify-between">
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <PlayCircle className="h-4 w-4 text-emerald-600 animate-pulse" />
-                        <span className="text-xs font-mono uppercase text-emerald-700 font-bold tracking-wider">
-                          Active Mission Target
-                        </span>
-                      </div>
-                      <Badge variant={currentMilestone?.is_remediation ? "remediation" : "primary"} size="sm">
-                        {currentMilestone?.status.replace("_", " ") || "IN PROGRESS"}
-                      </Badge>
-                    </div>
-                    <CardTitle className="text-xl mt-2 text-slate-900 font-bold">
-                      {currentMilestone?.title || "Python & Algorithmic Foundations"}
-                    </CardTitle>
-                    <CardDescription className="text-slate-600">
-                      {currentMilestone?.description}
-                    </CardDescription>
-                  </CardHeader>
-
-                  <CardContent className="space-y-4">
-                    <div className="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-100 space-y-2">
-                      <div className="text-[11px] uppercase font-mono text-emerald-800 font-bold flex items-center gap-1.5">
-                        <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
-                        <span>Why This Milestone Now?</span>
-                      </div>
-                      <p className="text-xs text-slate-700 leading-relaxed">
-                        {currentMilestone?.reason?.summary_reason || "Directly addresses your primary competency gap and prepares for downstream neural network architectures."}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-3 text-xs pt-2">
-                      <div className="flex items-center gap-4 font-mono text-slate-500">
-                        <span>Duration: <strong className="text-slate-800">{currentMilestone?.estimated_hours}h</strong></span>
-                        <span>Level: <strong className="text-slate-800">{currentMilestone?.difficulty}</strong></span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <Button
-                          variant="danger"
-                          size="sm"
-                          onClick={() => currentMilestone && handleTriggerStruggle(currentMilestone)}
-                          loading={isStruggleLoading}
-                          className="text-xs"
-                        >
-                          <AlertTriangle className="h-3.5 w-3.5" />
-                          <span>I'm Struggling</span>
-                        </Button>
-
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          onClick={() => currentMilestone && setSelectedMilestone(currentMilestone)}
-                          className="text-xs"
-                        >
-                          <span>Open Mission Card</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Career Readiness Meter Card */}
-              <div>
-                <Card className="h-full flex flex-col justify-between">
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="text-base flex items-center gap-2">
-                        <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                        <span>Career Readiness</span>
-                      </CardTitle>
-                      <Badge variant="outline" size="sm">Deterministic</Badge>
-                    </div>
-                    <CardDescription>
-                      Target: {gapData?.target_role_name}
-                    </CardDescription>
-                  </CardHeader>
-
-                  <CardContent>
-                    {gapData ? (
-                      <ReadinessGauge readiness={gapData.readiness} />
-                    ) : (
-                      <div className="h-44 flex items-center justify-center text-xs text-slate-400">
-                        Calculating readiness...
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              </div>
-            </div>
-
-            {/* Middle Grid: Radar Analysis & Top Priority Gaps */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              
-              {/* Radar Chart Card */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Activity className="h-4 w-4 text-teal-600" />
-                    <span>Skill Twin vs Target Profile</span>
-                  </CardTitle>
-                  <CardDescription>
-                    Multi-dimensional comparison of current proficiency against role requirements.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {gapData && <SkillRadarChart gaps={gapData.gaps} />}
-                </CardContent>
-              </Card>
-
-              {/* Priority Gaps List */}
-              <Card>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <CardTitle className="text-base flex items-center gap-2">
-                        <Compass className="h-4 w-4 text-emerald-600" />
-                        <span>High-Impact Priority Gaps</span>
-                      </CardTitle>
-                      <CardDescription>
-                        Ranked by importance weight × gap severity.
-                      </CardDescription>
-                    </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setActiveTab("skills")}
-                      className="text-xs"
-                    >
-                      View Matrix
-                    </Button>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {gapData?.gaps.slice(0, 4).map((g) => (
-                    <div
-                      key={g.skill_id}
-                      onClick={() => setActiveTab("skills")}
-                      className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between cursor-pointer hover:border-emerald-500 hover:bg-white hover:shadow-xs transition-all"
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="w-5 h-5 rounded-md bg-emerald-100 text-[10px] font-mono font-bold flex items-center justify-center text-emerald-800">
-                          #{g.priority_rank}
-                        </span>
-                        <div>
-                          <h5 className="text-xs font-semibold text-slate-900">{g.skill_name}</h5>
-                          <span className="text-[10px] text-slate-500">{g.category}</span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <div className="text-right font-mono text-xs">
-                          <span className="text-emerald-700 font-bold">{Math.round(g.current_proficiency)}%</span>
-                          <span className="text-slate-400"> / {Math.round(g.required_proficiency)}%</span>
-                        </div>
-                        <Badge
-                          variant={g.gap_severity === "CRITICAL" ? "danger" : "warning"}
-                          size="sm"
-                        >
-                          {g.gap_severity}
-                        </Badge>
-                      </div>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
-            </div>
-          </div>
+      {/* Main Dynamic View Area */}
+      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+        
+        {/* VIEW 1: OVERVIEW DASHBOARD */}
+        {activeView === "overview" && (
+          <OverviewDashboard
+            learner={activeLearner}
+            gapAnalysis={gapAnalysis}
+            currentMilestone={
+              (roadmap?.nodes || []).find((n) => n.status === "IN_PROGRESS") ||
+              (roadmap?.nodes || [])[0] ||
+              null
+            }
+            pathHealth={pathHealth || getFallbackPathHealth(userId)}
+            bottleneck={bottleneck || getFallbackBottlenecks(userId).primary_bottleneck}
+            nextAction={nextAction || getFallbackNextAction(userId)}
+            onNavigateToRoadmap={() => setActiveView("roadmap")}
+            onNavigateToSkills={() => setActiveView("skills")}
+            onSelectMilestone={(id) => {
+              const m = roadmap?.nodes.find((n) => n.id === id || n.node_id === id);
+              if (m) setSelectedMilestone(m);
+            }}
+            onTriggerStruggle={(m, reason) => handleTriggerStruggle(m, reason)}
+            onSubmitEvidenceOpen={(m) => setSelectedMilestone(m)}
+            onOpenAuth={() => setIsAuthOpen(true)}
+            onOpenRealityCheck={() => setIsRealityModalOpen(true)}
+            onOpenRecoveryPlanner={() => setIsRecoveryModalOpen(true)}
+            onOpenPathDiff={() => setIsDiffModalOpen(true)}
+            onFixBottleneck={(b) => {
+              const targetM = roadmap?.nodes.find(n => n.node_id === b.milestone_id || n.id === b.milestone_id) || null;
+              if (targetM) setSelectedMilestone(targetM);
+            }}
+            onSimulateDelay={(b) => handleSimulateDelay(b)}
+            onExecuteNextAction={(na) => handleExecuteNextAction(na)}
+            isStrugglingLoading={isStrugglingLoading}
+          />
         )}
 
-        {/* TAB 2: INTERACTIVE ROADMAP DAG GRAPH */}
-        {activeTab === "roadmap" && (
-          <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+        {/* VIEW 2: DAG LEARNING ROADMAP */}
+        {activeView === "roadmap" && (
+          <div className="space-y-6 animate-in fade-in duration-150">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-6 rounded-3xl bg-background-card border border-border shadow-card">
               <div>
-                <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <Layers className="h-4 w-4 text-emerald-600" />
-                  <span>Prerequisite Dependency Graph (DAG)</span>
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Interactive topological roadmap. Click on any milestone node to view prerequisites, explainability rationales, or trigger adaptive recovery.
+                <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+                  <Layers className="h-5 w-5 text-emerald-500" />
+                  <span>{targetRoleName} Dependency Graph (DAG)</span>
+                </h2>
+                <p className="text-xs text-foreground-muted mt-0.5">
+                  Topological prerequisite DAG. Click on any milestone node to view learning outcomes, required evidence, or trigger adaptive recovery.
                 </p>
               </div>
 
@@ -415,118 +633,205 @@ export default function Home() {
                   onClick={() => setIsSimulatorOpen(true)}
                   className="text-xs gap-1.5"
                 >
-                  <Sliders className="h-3.5 w-3.5" />
+                  <Zap className="h-3.5 w-3.5 text-emerald-500" />
                   <span>What-If Simulator</span>
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => loadData()}
-                  className="text-xs gap-1.5"
-                >
-                  <RefreshCw className="h-3.5 w-3.5" />
-                  <span>Refresh DAG</span>
                 </Button>
               </div>
             </div>
 
-            {pathGraph && (
-              <RoadmapGraph
-                nodes={pathGraph.nodes}
-                edges={pathGraph.edges}
-                selectedMilestoneId={selectedMilestone?.id}
-                onSelectMilestone={(m) => setSelectedMilestone(m)}
-              />
-            )}
+            <RoadmapGraph
+              nodes={roadmap?.nodes || getFallbackRoadmapGraph(targetRoleName).nodes}
+              edges={roadmap?.edges || getFallbackRoadmapGraph(targetRoleName).edges}
+              selectedMilestoneId={selectedMilestone?.node_id || selectedMilestone?.id}
+              onSelectMilestone={(m) => setSelectedMilestone(m)}
+              primaryBottleneckId={bottleneck?.milestone_id || "node_la"}
+              highlightedDirectIds={simulatedDirectIds}
+              highlightedIndirectIds={simulatedIndirectIds}
+              isSimulatingDelay={isSimulatingDelay}
+              simulatedDelayWeeks={simulatedDelayWeeks}
+              onDelayChange={(w) => handleDelayWeeksChange(w)}
+              onResetSimulation={handleResetSimulation}
+            />
           </div>
         )}
 
-        {/* TAB 3: SKILL GAP MATRIX */}
-        {activeTab === "skills" && (
-          <div className="space-y-4">
-            <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <Compass className="h-4 w-4 text-emerald-600" />
-                <span>Deterministic Skill Gap Analysis Matrix</span>
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Full transparent inventory of role competencies, current proficiencies, and evidence confidence levels.
+        {/* VIEW 3: SKILL GAP MATRIX & RADAR */}
+        {activeView === "skills" && (
+          <div className="space-y-6 animate-in fade-in duration-150">
+            <div className="p-6 rounded-3xl bg-background-card border border-border space-y-1 shadow-card">
+              <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+                <BarChart2 className="h-5 w-5 text-emerald-500" />
+                <span>Skill Gap & Competency Analysis Matrix</span>
+              </h2>
+              <p className="text-xs text-foreground-muted">
+                Comparing current verified proficiencies (Level 1–5) against target benchmarks for <strong>{targetRoleName}</strong>.
               </p>
             </div>
 
-            {gapData && (
-              <SkillGapMatrix
-                gaps={gapData.gaps}
-                onSelectSkill={(s) => {
-                  const matchedMilestone = pathGraph?.nodes.find((n) => n.skills.includes(s.skill_id));
-                  if (matchedMilestone) {
-                    setSelectedMilestone(matchedMilestone);
+            {/* Gauge + Radar Chart */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <Card className="p-5 flex flex-col justify-center items-center">
+                <CardTitle className="text-sm self-start mb-2 flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 text-emerald-500" />
+                  <span>Readiness Breakdown</span>
+                </CardTitle>
+                <ReadinessGauge
+                  readiness={
+                    gapAnalysis?.readiness || {
+                      overall_readiness: activeLearner.careerReadinessScore,
+                      critical_gaps_count: activeLearner.criticalGapsCount,
+                      moderate_gaps_count: 2,
+                      satisfied_skills_count: 2,
+                      highest_priority_skills: ["PyTorch", "YOLOv8", "OpenCV"],
+                      breakdown_by_category: { "Core": 80, "Math": 60, "Vision": 45 },
+                    }
                   }
+                />
+              </Card>
+
+              <Card className="lg:col-span-2 p-5">
+                <CardTitle className="text-sm mb-3 flex items-center gap-2">
+                  <BarChart2 className="h-4 w-4 text-teal-500" />
+                  <span>Skill Twin vs Target Profile Radar</span>
+                </CardTitle>
+                <SkillRadarChart gaps={gapAnalysis?.gaps || getFallbackGapAnalysis(userId, targetRoleName).gaps} />
+              </Card>
+            </div>
+
+            {/* Matrix Table */}
+            <Card className="p-6 space-y-4 shadow-card">
+              <CardTitle className="text-sm">Competency Comparison Table (Level 1–5)</CardTitle>
+              <CardDescription className="text-xs">
+                Ranked by deterministic gap severity, prerequisite dependencies, and role importance weighting.
+              </CardDescription>
+              <SkillGapMatrix
+                gaps={gapAnalysis?.gaps || getFallbackGapAnalysis(userId, targetRoleName).gaps}
+                onSelectSkill={(gap) => {
+                  showToast(`Selected competency: ${gap.skill_name} (${gap.gap_severity} gap)`);
                 }}
               />
-            )}
+            </Card>
           </div>
         )}
 
-        {/* TAB 4: WHAT-IF SIMULATOR */}
-        {activeTab === "simulator" && (
-          <div className="p-8 rounded-3xl bg-white border border-slate-200 text-center space-y-4 shadow-sm">
-            <div className="h-12 w-12 rounded-2xl bg-emerald-100 border border-emerald-200 flex items-center justify-center mx-auto text-emerald-700">
-              <Sliders className="h-6 w-6" />
-            </div>
-            <h3 className="text-xl font-bold text-slate-900">What-If Constraint Simulator</h3>
-            <p className="text-xs text-slate-500 max-w-md mx-auto">
-              Simulate weekly effort changes, study schedules, and deadline constraints with deterministic timeline re-computation.
-            </p>
-            <Button
-              variant="primary"
-              size="lg"
-              onClick={() => setIsSimulatorOpen(true)}
-              className="text-xs mt-2"
-            >
-              Launch What-If Simulator Modal
-            </Button>
-          </div>
+        {/* VIEW 4: CURATED RESOURCE CATALOG */}
+        {activeView === "resources" && (
+          <ResourceExplorer onSelectWhyRecommended={(r) => setSelectedWhyResource(r)} />
+        )}
+
+        {/* VIEW 5: COMPREHENSIVE LEARNER SKILL PASSPORT & PROFILE */}
+        {activeView === "passport" && (
+          <LearnerProfileView
+            learner={activeLearner}
+            gapAnalysis={gapAnalysis}
+            completedMilestones={(roadmap?.nodes || []).filter(n => n.status === "COMPLETED")}
+            onNavigateToRoadmap={() => setActiveView("roadmap")}
+            onNavigateToSkills={() => setActiveView("skills")}
+          />
         )}
       </main>
+    </div>
 
-      {/* Slide-over Drawers & Modals */}
+      {/* Drawers & Modals */}
       <MilestoneDrawer
         milestone={selectedMilestone}
         onClose={() => setSelectedMilestone(null)}
-        onTriggerStruggle={handleTriggerStruggle}
-        onSubmitEvidence={handleSubmitEvidence}
-        onCompleteMilestone={handleCompleteMilestone}
-        isStrugglingLoading={isStruggleLoading}
+        onTriggerStruggle={(m) => handleTriggerStruggle(m)}
+        onSubmitEvidence={(m, sId, type, score) => handleSubmitEvidence(m, sId, type, score)}
+        onCompleteMilestone={(m) => handleCompleteMilestone(m)}
+        isStrugglingLoading={isStrugglingLoading}
       />
 
       <WhatIfSimulatorModal
         isOpen={isSimulatorOpen}
         onClose={() => setIsSimulatorOpen(false)}
-        currentWeeklyHours={pathGraph?.weekly_hours || 10}
-        currentEstimatedWeeks={pathGraph?.estimated_weeks || 20}
+        currentWeeklyHours={weeklyHours}
+        currentEstimatedWeeks={deadlineWeeks}
         onSimulate={async (hours, months) => {
-          if (!pathGraph) return null;
-          return api.simulateWhatIf({
-            user_id: userId,
-            path_id: pathGraph.path_id,
-            new_weekly_hours: hours,
-            new_target_deadline_months: months,
-          });
+          try {
+            return await api.simulateWhatIf({
+              user_id: userId,
+              path_id: roadmap?.path_id || "path_active",
+              new_weekly_hours: hours,
+              new_target_deadline_months: months,
+            });
+          } catch {
+            const calculatedWeeks = Math.round(120 / Math.max(1, hours));
+            return {
+              path_id: roadmap?.path_id || "path_active",
+              original_weekly_hours: weeklyHours,
+              new_weekly_hours: hours,
+              original_estimated_weeks: 10,
+              new_estimated_weeks: calculatedWeeks,
+              feasibility_status: hours * months * 4 >= 120 ? "ON_TRACK" : "AT_RISK",
+              delta_weeks: calculatedWeeks - 10,
+              explanation: `At ${hours} hrs/week over ${months} months, you will have ${hours * months * 4} total study hours.`,
+              adjusted_timeline_milestones: [],
+            };
+          }
         }}
       />
+
+      {/* 🧭 Goal Reality Modal */}
+      {realityCheck && (
+        <GoalRealityModal
+          isOpen={isRealityModalOpen}
+          onClose={() => setIsRealityModalOpen(false)}
+          realityCheck={realityCheck}
+          onApplyOption={(opt) => {
+            if (opt.option_type === "INCREASE_COMMITMENT") {
+              setWeeklyHours(16);
+              setActiveLearner(prev => ({ ...prev, weeklyAvailabilityHours: 16 }));
+              showToast("Accelerated weekly study commitment to 16 hrs/week.");
+            } else if (opt.option_type === "EXTEND_DEADLINE") {
+              setDeadlineWeeks(12);
+              setActiveLearner(prev => ({ ...prev, timelineWeeks: 12 }));
+              showToast("Target deadline extended to 12 weeks.");
+            } else {
+              showToast("Calibrated to Core Competency scope.");
+            }
+          }}
+        />
+      )}
+
+      {/* 🧭 Missed Time Recovery Planner Modal */}
+      {recoveryData && (
+        <RecoveryPlannerModal
+          isOpen={isRecoveryModalOpen}
+          onClose={() => setIsRecoveryModalOpen(false)}
+          recoveryData={recoveryData}
+          onApplyStrategy={(strat) => handleApplyRecoveryStrategy(strat)}
+        />
+      )}
+
+      {/* 🧭 Learning Path Diff Modal */}
+      {pathDiffData && (
+        <PathDiffModal
+          isOpen={isDiffModalOpen}
+          onClose={() => setIsDiffModalOpen(false)}
+          diffData={pathDiffData}
+        />
+      )}
 
       <AssistantDrawer
         isOpen={isAssistantOpen}
         onClose={() => setIsAssistantOpen(false)}
-        targetRoleName={gapData?.target_role_name || "Computer Vision Engineer"}
-        readinessScore={gapData?.readiness.overall_readiness || 0}
-        onSendMessage={async (msg) => {
-          return api.chatAssistant({
-            user_id: userId,
-            path_id: pathGraph?.path_id,
-            message: msg,
-          });
+        targetRoleName={targetRoleName}
+        readinessScore={activeLearner.careerReadinessScore}
+        learnerName={learnerName}
+        onSendMessage={async (message) => {
+          try {
+            return await api.chatAssistant({ user_id: userId, message });
+          } catch {
+            return {
+              reply: `As your learning navigator for ${targetRoleName}, I recommend focusing on reducing your current bottleneck to unlock downstream milestones.`,
+              suggested_actions: [
+                { label: "Review Linear Algebra", action: "open_milestone" },
+                { label: "Inspect Dependency DAG", action: "view_graph" }
+              ],
+              grounded_context: { target_role_name: targetRoleName, current_milestone: activeLearner.activeFocusTitle, readiness_score: activeLearner.careerReadinessScore, weekly_hours: activeLearner.weeklyAvailabilityHours },
+            };
+          }
         }}
       />
 
@@ -534,8 +839,18 @@ export default function Home() {
         isOpen={isOnboardingOpen}
         onClose={() => setIsOnboardingOpen(false)}
         roles={roles}
-        onIntakeComplete={handleIntakeComplete}
-        onRunIntake={async (req) => api.intakeProfile(req)}
+        onRunIntake={(req) => handleRunIntake(req)}
+        onIntakeComplete={(res) => {
+          showToast(`Intake saved for ${res.full_name}!`);
+          setIsOnboardingOpen(false);
+        }}
+      />
+
+      <AuthModal
+        isOpen={isAuthOpen}
+        onClose={() => setIsAuthOpen(false)}
+        onSelectLearner={(l) => handleSelectLearner(l, true)}
+        onRegisterCustom={(d) => handleRegisterCustomEnhanced(d)}
       />
     </div>
   );

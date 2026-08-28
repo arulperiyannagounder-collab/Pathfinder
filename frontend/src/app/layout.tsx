@@ -4,6 +4,11 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "PathFinder — AI-Powered Personalized Learning Path Recommender",
   description: "Outcome-first learning path engine mapping learner skill twins to career readiness with prerequisite DAGs, multi-modal evidence, and adaptive path recovery.",
+  icons: {
+    icon: "/logo.png",
+    shortcut: "/logo.png",
+    apple: "/logo.png",
+  },
 };
 
 export default function RootLayout({

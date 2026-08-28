@@ -10,9 +10,9 @@ export function Card({ className, glow = false, interactive = false, children, .
   return (
     <div
       className={cn(
-        "rounded-2xl border transition-all duration-300",
-        glow ? "glass-panel-glow" : "glass-panel",
-        interactive && "hover:border-emerald-500 hover:shadow-lg hover:translate-y-[-2px] cursor-pointer",
+        "rounded-2xl border border-border bg-background-card transition-all duration-200",
+        glow && "border-primary/40 shadow-glow",
+        interactive && "hover:border-slate-500 hover:bg-background-cardHover cursor-pointer",
         className
       )}
       {...props}
@@ -24,7 +24,7 @@ export function Card({ className, glow = false, interactive = false, children, .
 
 export function CardHeader({ className, children, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("px-6 py-4 border-b border-slate-100", className)} {...props}>
+    <div className={cn("px-6 py-4 border-b border-border/50", className)} {...props}>
       {children}
     </div>
   );
@@ -32,7 +32,7 @@ export function CardHeader({ className, children, ...props }: HTMLAttributes<HTM
 
 export function CardTitle({ className, children, ...props }: HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <h3 className={cn("text-lg font-semibold text-slate-900 tracking-tight", className)} {...props}>
+    <h3 className={cn("text-base font-semibold text-foreground tracking-tight", className)} {...props}>
       {children}
     </h3>
   );
@@ -40,7 +40,7 @@ export function CardTitle({ className, children, ...props }: HTMLAttributes<HTML
 
 export function CardDescription({ className, children, ...props }: HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={cn("text-sm text-slate-500 mt-1", className)} {...props}>
+    <p className={cn("text-xs text-foreground-muted mt-1 leading-relaxed", className)} {...props}>
       {children}
     </p>
   );
@@ -56,7 +56,7 @@ export function CardContent({ className, children, ...props }: HTMLAttributes<HT
 
 export function CardFooter({ className, children, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("px-6 py-4 border-t border-slate-100 bg-slate-50/50 rounded-b-2xl", className)} {...props}>
+    <div className={cn("px-6 py-4 border-t border-border/50 bg-background-subtle/50 rounded-b-2xl", className)} {...props}>
       {children}
     </div>
   );

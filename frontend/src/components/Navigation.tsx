@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
-import { Compass, Sparkles, Sliders, Activity, Layers, Bot, User, CheckCircle2 } from "lucide-react";
+import { Compass, Sliders, Activity, Layers, Bot, User, CheckCircle2 } from "lucide-react";
 import { Badge } from "./ui/Badge";
 import { Button } from "./ui/Button";
+import { PathFinderLogo } from "./ui/PathFinderLogo";
 
 interface NavigationProps {
   activeTab: string;
@@ -35,8 +36,8 @@ export function Navigation({
         
         {/* Brand */}
         <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center shadow-md shadow-emerald-500/20">
-            <Compass className="h-5 w-5 text-white" />
+          <div className="h-9 w-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center p-1 shadow-xs">
+            <PathFinderLogo size={28} variant="original" />
           </div>
           <div>
             <div className="flex items-center gap-2">

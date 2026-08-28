@@ -170,6 +170,123 @@ def seed_default_demo_user(db: Session):
     db.commit()
     print("[SEED] Seeded default demo user (Alex Chen -> CV Engineer).")
 
+def seed_team_aetos(db: Session):
+    """Creates the 4 core Team Aetos profiles with pre-populated skill twins & roadmaps."""
+    team_members = [
+        {
+            "id": "user_arul",
+            "email": "arul@aetos.edu",
+            "full_name": "ARUL .P",
+            "role_title": "Team Lead & Vision AI",
+            "target_role_id": "role_cv_engineer",
+            "avatar_initials": "AP",
+            "theme_preference": "light",
+            "weekly_hours": 10.0,
+            "skills": [
+                {"skill_id": "skill_python", "proficiency": 80.0, "confidence": 85.0, "verified": True},
+                {"skill_id": "skill_numpy", "proficiency": 65.0, "confidence": 70.0, "verified": True},
+                {"skill_id": "skill_ml_foundations", "proficiency": 50.0, "confidence": 45.0, "verified": False},
+                {"skill_id": "skill_deep_learning", "proficiency": 35.0, "confidence": 30.0, "verified": False},
+                {"skill_id": "skill_pytorch", "proficiency": 20.0, "confidence": 20.0, "verified": False},
+                {"skill_id": "skill_opencv", "proficiency": 15.0, "confidence": 15.0, "verified": False},
+            ]
+        },
+        {
+            "id": "user_akash",
+            "email": "akash@aetos.edu",
+            "full_name": "AKASH C",
+            "role_title": "ML Systems Specialist",
+            "target_role_id": "role_ml_engineer",
+            "avatar_initials": "AC",
+            "theme_preference": "light",
+            "weekly_hours": 12.0,
+            "skills": [
+                {"skill_id": "skill_python", "proficiency": 75.0, "confidence": 80.0, "verified": True},
+                {"skill_id": "skill_numpy", "proficiency": 60.0, "confidence": 65.0, "verified": True},
+                {"skill_id": "skill_ml_foundations", "proficiency": 65.0, "confidence": 60.0, "verified": True},
+                {"skill_id": "skill_deep_learning", "proficiency": 40.0, "confidence": 35.0, "verified": False},
+                {"skill_id": "skill_mlops_deployment", "proficiency": 25.0, "confidence": 20.0, "verified": False},
+                {"skill_id": "skill_docker", "proficiency": 30.0, "confidence": 25.0, "verified": False},
+            ]
+        },
+        {
+            "id": "user_pratheesh",
+            "email": "pratheesh@aetos.edu",
+            "full_name": "PRATHEESH S",
+            "role_title": "GenAI & LLM Architect",
+            "target_role_id": "role_ai_engineer",
+            "avatar_initials": "PS",
+            "theme_preference": "light",
+            "weekly_hours": 10.0,
+            "skills": [
+                {"skill_id": "skill_python", "proficiency": 82.0, "confidence": 85.0, "verified": True},
+                {"skill_id": "skill_fastapi", "proficiency": 70.0, "confidence": 75.0, "verified": True},
+                {"skill_id": "skill_nlp", "proficiency": 45.0, "confidence": 40.0, "verified": False},
+                {"skill_id": "skill_llms_rag", "proficiency": 50.0, "confidence": 45.0, "verified": False},
+                {"skill_id": "skill_deep_learning", "proficiency": 35.0, "confidence": 30.0, "verified": False},
+            ]
+        },
+        {
+            "id": "user_bhavvya",
+            "email": "bhavvya@aetos.edu",
+            "full_name": "Bhavvya yavanthika .V",
+            "role_title": "Data Science & Analytics Lead",
+            "target_role_id": "role_data_scientist",
+            "avatar_initials": "BV",
+            "theme_preference": "light",
+            "weekly_hours": 8.0,
+            "skills": [
+                {"skill_id": "skill_python", "proficiency": 75.0, "confidence": 80.0, "verified": True},
+                {"skill_id": "skill_sql", "proficiency": 80.0, "confidence": 85.0, "verified": True},
+                {"skill_id": "skill_pandas", "proficiency": 70.0, "confidence": 75.0, "verified": True},
+                {"skill_id": "skill_probability_stats", "proficiency": 60.0, "confidence": 55.0, "verified": False},
+                {"skill_id": "skill_ml_foundations", "proficiency": 45.0, "confidence": 40.0, "verified": False},
+                {"skill_id": "skill_data_visualization", "proficiency": 65.0, "confidence": 60.0, "verified": True},
+            ]
+        }
+    ]
+
+    for member in team_members:
+        existing = db.query(User).filter(User.id == member["id"]).first()
+        if not existing:
+            user = User(
+                id=member["id"],
+                email=member["email"],
+                full_name=member["full_name"],
+                password_hash="password123",
+                theme_preference=member["theme_preference"],
+                role_title=member["role_title"],
+                avatar_initials=member["avatar_initials"]
+            )
+            db.add(user)
+            db.flush()
+
+            profile = LearnerProfile(
+                id=f"prof_{member['id']}",
+                user_id=member["id"],
+                background_text=f"{member['full_name']} — {member['role_title']} at Team Aetos.",
+                current_education_or_role="Computer Science Undergraduate",
+                target_role_id=member["target_role_id"],
+                weekly_study_hours=member["weekly_hours"],
+                target_deadline_months=6,
+                preferred_learning_style="hands_on",
+                preferred_resource_types=["course", "project", "assessment"]
+            )
+            db.add(profile)
+
+            for s in member["skills"]:
+                us = UserSkill(
+                    user_id=member["id"],
+                    skill_id=s["skill_id"],
+                    proficiency=s["proficiency"],
+                    confidence_score=s["confidence"],
+                    verified=s["verified"]
+                )
+                db.add(us)
+    
+    db.commit()
+    print(f"[SEED] Seeded {len(team_members)} Team Aetos members.")
+
 def init_db():
     print("[SEED] Initializing database schema...")
     Base.metadata.create_all(bind=engine)
@@ -179,8 +296,10 @@ def init_db():
         seed_roles(db)
         seed_resources(db)
         seed_default_demo_user(db)
+        seed_team_aetos(db)
     finally:
         db.close()
 
 if __name__ == "__main__":
     init_db()
+

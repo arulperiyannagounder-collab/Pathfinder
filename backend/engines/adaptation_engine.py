@@ -8,7 +8,8 @@ from backend.models.models import (
     AdaptationEvent,
     AdaptationEventType,
     UserSkill,
-    LearnerProfile
+    LearnerProfile,
+    Role
 )
 from backend.schemas.schemas import (
     AdaptationResponse,
@@ -190,17 +191,20 @@ class AdaptationEngine:
                     style_type="remediation" if m.is_remediation else "default"
                 ))
 
+        role = db.query(Role).filter(Role.id == path.target_role_id).first()
+        target_role_name = role.name if role else "Target Role"
+
         updated_graph = LearningPathGraph(
             path_id=path.id,
             user_id=user_id,
             target_role_id=path.target_role_id,
-            target_role_name="Computer Vision Engineer",
+            target_role_name=target_role_name,
             title=path.title,
             total_estimated_hours=path.total_estimated_hours,
             weekly_hours=path.weekly_hours,
             estimated_weeks=path.estimated_weeks,
-            readiness_score_initial=0.0,
-            readiness_score_current=0.0,
+            readiness_score_initial=path.readiness_score_initial,
+            readiness_score_current=path.readiness_score_current,
             nodes=nodes,
             edges=edges
         )

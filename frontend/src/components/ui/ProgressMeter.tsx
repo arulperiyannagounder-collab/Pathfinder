@@ -33,7 +33,7 @@ export function ProgressMeter({
     teal: "bg-teal-500 shadow-sm",
     amber: "bg-amber-500 shadow-sm",
     rose: "bg-rose-500 shadow-sm",
-    indigo: "bg-indigo-500 shadow-sm",
+    indigo: "bg-zinc-500 shadow-sm",
   };
 
   return (

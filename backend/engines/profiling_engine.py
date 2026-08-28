@@ -11,6 +11,10 @@ class ProfilingEngine:
     Converts unstructured conversational intake or structured inputs into quantitative skill proficiency values.
     """
     @staticmethod
+    def parse_intake_text(raw_text: str) -> Dict[str, Any]:
+        return ai_service.parse_profile_intake(raw_text)
+
+    @staticmethod
     def process_intake(
         db: Session,
         raw_text: str = None,

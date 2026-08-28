@@ -398,12 +398,235 @@ class PathGenerator:
                 }
             ]
 
-        # Default generic role blueprint fallback
+        elif role_id == "role_ai_engineer":
+            return [
+                {
+                    "node_id": "m_python_async",
+                    "title": "Python & Async Programming",
+                    "description": "Async/await patterns, FastAPI foundations, and API integrations.",
+                    "type": "foundation",
+                    "skills": ["skill_python", "skill_fastapi"],
+                    "difficulty": "Beginner",
+                    "estimated_hours": 12.0,
+                    "prerequisites": [],
+                    "unlocks": ["m_transformers_nlp", "m_vector_search"],
+                    "position": {"x": 250, "y": 50},
+                    "verification": [{"type": "quiz", "title": "Async Python Diagnostics", "target_score": 80.0}]
+                },
+                {
+                    "node_id": "m_transformers_nlp",
+                    "title": "Transformers & Hugging Face NLP",
+                    "description": "Attention mechanisms, tokenizer mechanics, and fine-tuning BERT/GPT.",
+                    "type": "core_skill",
+                    "skills": ["skill_nlp", "skill_deep_learning"],
+                    "difficulty": "Intermediate",
+                    "estimated_hours": 16.0,
+                    "prerequisites": ["m_python_async"],
+                    "unlocks": ["m_rag_architecture"],
+                    "position": {"x": 100, "y": 180},
+                    "verification": [{"type": "coding", "title": "Custom HuggingFace Pipeline", "target_score": 80.0}]
+                },
+                {
+                    "node_id": "m_vector_search",
+                    "title": "Vector Embeddings & Semantic Search",
+                    "description": "Embeddings generation, ChromaDB/FAISS vector stores, and cosine ranking.",
+                    "type": "core_skill",
+                    "skills": ["skill_llms_rag"],
+                    "difficulty": "Intermediate",
+                    "estimated_hours": 12.0,
+                    "prerequisites": ["m_python_async"],
+                    "unlocks": ["m_rag_architecture"],
+                    "position": {"x": 400, "y": 180},
+                    "verification": [{"type": "project", "title": "Vector Search Knowledge Engine"}]
+                },
+                {
+                    "node_id": "m_rag_architecture",
+                    "title": "Production RAG Architecture & Agents",
+                    "description": "Chunking strategies, hybrid search, hallucination guardrails, and LangChain agents.",
+                    "type": "core_skill",
+                    "skills": ["skill_llms_rag", "skill_fastapi"],
+                    "difficulty": "Advanced",
+                    "estimated_hours": 20.0,
+                    "prerequisites": ["m_transformers_nlp", "m_vector_search"],
+                    "unlocks": ["m_capstone_ai"],
+                    "position": {"x": 250, "y": 320},
+                    "verification": [{"type": "project", "title": "Enterprise Knowledge-Base RAG Agent"}]
+                },
+                {
+                    "node_id": "m_capstone_ai",
+                    "title": "Autonomous Generative AI Copilot Capstone",
+                    "description": "End-to-end multi-agent copilot deployed with FastAPI and real-time streaming.",
+                    "type": "capstone",
+                    "skills": ["skill_applied_projects", "skill_llms_rag"],
+                    "difficulty": "Advanced",
+                    "estimated_hours": 26.0,
+                    "is_capstone": True,
+                    "prerequisites": ["m_rag_architecture"],
+                    "unlocks": [],
+                    "position": {"x": 250, "y": 460},
+                    "verification": [{"type": "project", "title": "Production AI Agent Deployment"}]
+                }
+            ]
+
+        elif role_id == "role_ml_engineer":
+            return [
+                {
+                    "node_id": "m_py_math",
+                    "title": "Python, NumPy & Linear Algebra",
+                    "description": "Foundational vector math, matrix operations, and algorithmic efficiency.",
+                    "type": "foundation",
+                    "skills": ["skill_python", "skill_numpy", "skill_linear_algebra"],
+                    "difficulty": "Beginner",
+                    "estimated_hours": 14.0,
+                    "prerequisites": [],
+                    "unlocks": ["m_scikit_ml", "m_stats_infer"],
+                    "position": {"x": 250, "y": 50},
+                    "verification": [{"type": "quiz", "title": "Vector & Matrix Foundations Exam", "target_score": 80.0}]
+                },
+                {
+                    "node_id": "m_stats_infer",
+                    "title": "Probability & Statistical Inference",
+                    "description": "Hypothesis testing, distributions, maximum likelihood, and loss metrics.",
+                    "type": "foundation",
+                    "skills": ["skill_probability_stats"],
+                    "difficulty": "Intermediate",
+                    "estimated_hours": 12.0,
+                    "prerequisites": ["m_py_math"],
+                    "unlocks": ["m_scikit_ml"],
+                    "position": {"x": 400, "y": 180},
+                    "verification": [{"type": "quiz", "title": "Statistical Testing Lab", "target_score": 75.0}]
+                },
+                {
+                    "node_id": "m_scikit_ml",
+                    "title": "Machine Learning & Scikit-Learn",
+                    "description": "Supervised & unsupervised algorithms, feature engineering, and cross-validation.",
+                    "type": "core_skill",
+                    "skills": ["skill_ml_foundations"],
+                    "difficulty": "Intermediate",
+                    "estimated_hours": 18.0,
+                    "prerequisites": ["m_py_math", "m_stats_infer"],
+                    "unlocks": ["m_deep_learning_ml", "m_mlops_deploy"],
+                    "position": {"x": 250, "y": 320},
+                    "verification": [{"type": "project", "title": "ML Pipeline & Benchmark from Scratch"}]
+                },
+                {
+                    "node_id": "m_deep_learning_ml",
+                    "title": "Deep Learning & PyTorch",
+                    "description": "Neural architectures, backpropagation, CUDA acceleration, and transfer learning.",
+                    "type": "core_skill",
+                    "skills": ["skill_deep_learning", "skill_pytorch"],
+                    "difficulty": "Advanced",
+                    "estimated_hours": 18.0,
+                    "prerequisites": ["m_scikit_ml"],
+                    "unlocks": ["m_capstone_mle"],
+                    "position": {"x": 100, "y": 460},
+                    "verification": [{"type": "project", "title": "Modular PyTorch Classifier Pipeline"}]
+                },
+                {
+                    "node_id": "m_mlops_deploy",
+                    "title": "MLOps, Docker & Serving",
+                    "description": "Model registry, Docker containerization, and high-throughput FastAPI serving.",
+                    "type": "core_skill",
+                    "skills": ["skill_mlops_deployment", "skill_docker", "skill_fastapi"],
+                    "difficulty": "Advanced",
+                    "estimated_hours": 16.0,
+                    "prerequisites": ["m_scikit_ml"],
+                    "unlocks": ["m_capstone_mle"],
+                    "position": {"x": 400, "y": 460},
+                    "verification": [{"type": "project", "title": "Containerized ML Microservice"}]
+                },
+                {
+                    "node_id": "m_capstone_mle",
+                    "title": "Production ML Pipeline Capstone",
+                    "description": "Automated training, evaluation, Docker deployment, and monitoring pipeline.",
+                    "type": "capstone",
+                    "skills": ["skill_applied_projects", "skill_mlops_deployment"],
+                    "difficulty": "Advanced",
+                    "estimated_hours": 26.0,
+                    "is_capstone": True,
+                    "prerequisites": ["m_deep_learning_ml", "m_mlops_deploy"],
+                    "unlocks": [],
+                    "position": {"x": 250, "y": 600},
+                    "verification": [{"type": "project", "title": "End-to-End MLOps System Submission"}]
+                }
+            ]
+
+        elif role_id == "role_data_scientist":
+            return [
+                {
+                    "node_id": "m_python_sql_ds",
+                    "title": "Python & Advanced SQL",
+                    "description": "Data extraction with SQL CTEs/Window functions and Python scripting.",
+                    "type": "foundation",
+                    "skills": ["skill_python", "skill_sql"],
+                    "difficulty": "Beginner",
+                    "estimated_hours": 14.0,
+                    "prerequisites": [],
+                    "unlocks": ["m_pandas_eda", "m_stats_ds"],
+                    "position": {"x": 250, "y": 50},
+                    "verification": [{"type": "coding", "title": "Complex SQL Analytics Suite", "target_score": 80.0}]
+                },
+                {
+                    "node_id": "m_pandas_eda",
+                    "title": "Data Wrangling & Visualization",
+                    "description": "Pandas transformations, data cleaning, and insightful interactive charts.",
+                    "type": "core_skill",
+                    "skills": ["skill_pandas", "skill_data_visualization"],
+                    "difficulty": "Beginner",
+                    "estimated_hours": 12.0,
+                    "prerequisites": ["m_python_sql_ds"],
+                    "unlocks": ["m_predictive_modeling"],
+                    "position": {"x": 100, "y": 180},
+                    "verification": [{"type": "project", "title": "Exploratory Data Analysis Portfolio"}]
+                },
+                {
+                    "node_id": "m_stats_ds",
+                    "title": "Statistics & A/B Testing",
+                    "description": "Experimental design, p-values, regression modeling, and statistical power.",
+                    "type": "core_skill",
+                    "skills": ["skill_probability_stats"],
+                    "difficulty": "Intermediate",
+                    "estimated_hours": 14.0,
+                    "prerequisites": ["m_python_sql_ds"],
+                    "unlocks": ["m_predictive_modeling"],
+                    "position": {"x": 400, "y": 180},
+                    "verification": [{"type": "quiz", "title": "A/B Testing & Inference Exam", "target_score": 80.0}]
+                },
+                {
+                    "node_id": "m_predictive_modeling",
+                    "title": "Machine Learning & Predictive Modeling",
+                    "description": "Regression, classification, tree ensembles (XGBoost/LightGBM), and interpretability.",
+                    "type": "core_skill",
+                    "skills": ["skill_ml_foundations"],
+                    "difficulty": "Intermediate",
+                    "estimated_hours": 18.0,
+                    "prerequisites": ["m_pandas_eda", "m_stats_ds"],
+                    "unlocks": ["m_capstone_ds"],
+                    "position": {"x": 250, "y": 320},
+                    "verification": [{"type": "project", "title": "Predictive ML Modeling Pipeline"}]
+                },
+                {
+                    "node_id": "m_capstone_ds",
+                    "title": "Data Science Impact Capstone",
+                    "description": "End-to-end dataset analysis, business hypothesis testing, and ML forecasting report.",
+                    "type": "capstone",
+                    "skills": ["skill_applied_projects", "skill_ml_foundations", "skill_data_visualization"],
+                    "difficulty": "Advanced",
+                    "estimated_hours": 24.0,
+                    "is_capstone": True,
+                    "prerequisites": ["m_predictive_modeling"],
+                    "unlocks": [],
+                    "position": {"x": 250, "y": 460},
+                    "verification": [{"type": "project", "title": "Full Data Science Submission"}]
+                }
+            ]
+
+        # Default generic role blueprint fallback for any other role
         return [
             {
                 "node_id": "m_foundations",
-                "title": "Core Foundations",
-                "description": "Core programming and computational fundamentals.",
+                "title": "Core Foundations & Tooling",
+                "description": "Fundamental programming, syntax, and computational principles.",
                 "type": "foundation",
                 "skills": ["skill_python"],
                 "difficulty": "Beginner",
@@ -411,12 +634,12 @@ class PathGenerator:
                 "prerequisites": [],
                 "unlocks": ["m_core_skills"],
                 "position": {"x": 250, "y": 50},
-                "verification": [{"type": "quiz", "title": "Core Foundations Quiz", "target_score": 80.0}]
+                "verification": [{"type": "quiz", "title": "Foundational Assessment", "target_score": 80.0}]
             },
             {
                 "node_id": "m_core_skills",
                 "title": "Core Engineering Specialization",
-                "description": "Deep dive into role competencies and algorithms.",
+                "description": "Deep dive into role competencies, architecture, and applied problem solving.",
                 "type": "core_skill",
                 "skills": ["skill_ml_foundations"],
                 "difficulty": "Intermediate",
@@ -424,21 +647,21 @@ class PathGenerator:
                 "prerequisites": ["m_foundations"],
                 "unlocks": ["m_capstone"],
                 "position": {"x": 250, "y": 200},
-                "verification": [{"type": "project", "title": "Specialization Project"}]
+                "verification": [{"type": "project", "title": "Applied Specialization Project"}]
             },
             {
                 "node_id": "m_capstone",
-                "title": "Portfolio Capstone",
-                "description": "Production portfolio project proving end-to-end readiness.",
+                "title": "Production Portfolio Capstone",
+                "description": "End-to-end production project proving industry-level job readiness.",
                 "type": "capstone",
                 "skills": ["skill_applied_projects"],
                 "difficulty": "Advanced",
-                "estimated_hours": 25.0,
+                "estimated_hours": 24.0,
                 "is_capstone": True,
                 "prerequisites": ["m_core_skills"],
                 "unlocks": [],
                 "position": {"x": 250, "y": 350},
-                "verification": [{"type": "project", "title": "Capstone Submission"}]
+                "verification": [{"type": "project", "title": "Final Capstone Submission"}]
             }
         ]
 

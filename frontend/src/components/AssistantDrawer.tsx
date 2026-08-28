@@ -7,7 +7,6 @@ import {
   X,
   Bot,
   Send,
-  Sparkles,
   User,
   HelpCircle,
   Clock,
@@ -20,6 +19,7 @@ interface AssistantDrawerProps {
   onSendMessage: (message: string) => Promise<AssistantChatResponse | null>;
   targetRoleName: string;
   readinessScore: number;
+  learnerName?: string;
 }
 
 export function AssistantDrawer({
@@ -28,11 +28,12 @@ export function AssistantDrawer({
   onSendMessage,
   targetRoleName,
   readinessScore,
+  learnerName = "Learner",
 }: AssistantDrawerProps) {
   const [messages, setMessages] = useState<AssistantChatMessage[]>([
     {
       role: "assistant",
-      content: `Hello Alex! I am your Mission Control Learning Assistant. I'm actively tracking your progress towards becoming a ${targetRoleName} (current readiness: ${Math.round(readinessScore)}%). Ask me anything about your roadmap, prerequisites, or why specific milestones were recommended!`,
+      content: `Hello ${learnerName}! I am your Mission Control Learning Assistant. I'm actively tracking your progress towards becoming a ${targetRoleName} (current readiness: ${Math.round(readinessScore)}%). Ask me anything about your roadmap, prerequisites, or why specific milestones were recommended!`,
     },
   ]);
   const [inputText, setInputText] = useState("");
@@ -120,7 +121,7 @@ export function AssistantDrawer({
           >
             {m.role === "assistant" && (
               <div className="h-7 w-7 rounded-lg bg-emerald-100 border border-emerald-200 flex items-center justify-center shrink-0">
-                <Sparkles className="h-3.5 w-3.5 text-emerald-700" />
+                <Bot className="h-3.5 w-3.5 text-emerald-700" />
               </div>
             )}
 
@@ -145,7 +146,7 @@ export function AssistantDrawer({
         {loading && (
           <div className="flex gap-2.5 justify-start">
             <div className="h-7 w-7 rounded-lg bg-emerald-100 border border-emerald-200 flex items-center justify-center shrink-0">
-              <Sparkles className="h-3.5 w-3.5 text-emerald-700 animate-spin" />
+              <Compass className="h-3.5 w-3.5 text-emerald-700 animate-spin" />
             </div>
             <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-500">
               Analyzing roadmap context & formulating response...

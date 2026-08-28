@@ -276,3 +276,45 @@ class AssistantChatResponse(BaseModel):
     reply: str
     grounded_context: Dict[str, Any]
     suggested_actions: List[Dict[str, str]] = []
+
+# ==========================================
+# AUTH & TEAM AETOS USER SCHEMAS
+# ==========================================
+
+class LoginRequest(BaseModel):
+    email: str
+    password: Optional[str] = "password123"
+
+class RegisterRequest(BaseModel):
+    email: str
+    password: Optional[str] = "password123"
+    full_name: str
+    target_role_id: Optional[str] = "role_cv_engineer"
+    weekly_study_hours: Optional[float] = 10.0
+    target_deadline_months: Optional[int] = 6
+
+class AuthResponse(BaseModel):
+    user_id: str
+    email: str
+    full_name: str
+    target_role_id: str
+    target_role_name: str
+    theme_preference: str = "light"
+    token: str
+    message: str
+
+class UserSummary(BaseModel):
+    id: str
+    email: str
+    full_name: str
+    role_title: Optional[str] = None
+    target_role_id: Optional[str] = None
+    target_role_name: Optional[str] = None
+    avatar_initials: Optional[str] = None
+    theme_preference: str = "light"
+    career_readiness: float = 0.0
+
+class ThemePreferenceRequest(BaseModel):
+    user_id: str
+    theme: str # "light" or "dark"
+

@@ -10,6 +10,8 @@ from backend.api.routes_skills import router as skills_router
 from backend.api.routes_roadmap import router as roadmap_router
 from backend.api.routes_evidence import router as evidence_router
 from backend.api.routes_assistant import router as assistant_router
+from backend.api.routes_auth import router as auth_router
+from backend.api.routes_intelligence import router as intelligence_router
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("PathFinder.Main")
@@ -32,12 +34,14 @@ app.add_middleware(
 )
 
 # Register API Routers
+app.include_router(auth_router)
 app.include_router(roles_router)
 app.include_router(profile_router)
 app.include_router(skills_router)
 app.include_router(roadmap_router)
 app.include_router(evidence_router)
 app.include_router(assistant_router)
+app.include_router(intelligence_router)
 
 @app.on_event("startup")
 def on_startup():
