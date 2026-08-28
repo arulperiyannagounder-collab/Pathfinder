@@ -9,39 +9,59 @@ logger = logging.getLogger("PathFinder.AIService")
 class AIService:
     def __init__(self):
         self.provider = settings.AI_PROVIDER.lower()
-        self.gemini_key = settings.GEMINI_API_KEY
-        self.openai_key = settings.OPENAI_API_KEY
-        self._gemini_client = None
+        self.gemini_key = settings.GEMINI_API_KEY or os.environ.get("GEMINI_API_KEY", "")
+        self.openai_key = settings.OPENAI_API_KEY or os.environ.get("OPENAI_API_KEY", "")
+        self._gemini_model = None
 
-        if self.provider == "gemini" and self.gemini_key:
-            try:
-                import google.generativeai as genai
-                genai.configure(api_key=self.gemini_key)
-                self._gemini_client = genai.GenerativeModel("gemini-1.5-flash")
-                logger.info("[AIService] Initialized Gemini client.")
-            except Exception as e:
-                logger.warning(f"[AIService] Failed to initialize Gemini: {e}. Falling back to rule-based mock.")
-                self.provider = "mock"
+        if self.gemini_key:
+            self._init_gemini()
+
+    def _init_gemini(self):
+        try:
+            import google.generativeai as genai
+            genai.configure(api_key=self.gemini_key)
+            
+            # Try initializing with configured or available models
+            model_candidates = [
+                settings.DEFAULT_MODEL_NAME or "gemini-2.5-flash",
+                "gemini-2.5-flash",
+                "gemini-2.5-pro",
+                "gemini-1.5-flash",
+                "gemini-1.5-pro"
+            ]
+            
+            for m_name in model_candidates:
+                try:
+                    self._gemini_model = genai.GenerativeModel(m_name)
+                    logger.info(f"[AIService] Initialized Gemini model: {m_name}")
+                    self.provider = "gemini"
+                    break
+                except Exception as e:
+                    logger.debug(f"[AIService] Model {m_name} not available: {e}")
+
+        except Exception as e:
+            logger.warning(f"[AIService] Failed to initialize Gemini client: {e}. Falling back to contextual rule engine.")
+            self.provider = "mock"
 
     def parse_profile_intake(self, user_text: str) -> Dict[str, Any]:
         """
-        Parses conversational learner background into structured profile:
+        Parses conversational learner background into structured profile using Gemini:
         - target_role, weekly_hours, target_deadline_months, learning_style, current_skills
         """
-        if self._gemini_client and self.provider == "gemini":
+        if self._gemini_model and self.provider == "gemini":
             try:
                 prompt = f"""
                 You are PathFinder's AI Profiling Assistant.
                 Analyze the following learner statement:
                 "{user_text}"
 
-                Extract and return ONLY a valid JSON object with the following schema:
+                Extract and return ONLY a valid JSON object matching this schema (no markdown fences, raw JSON only):
                 {{
-                  "extracted_background": "concise summary of education and background",
-                  "target_role_query": "target career role mentioned (e.g. Computer Vision Engineer, Machine Learning Engineer, etc.)",
-                  "weekly_study_hours": 10.0 (number),
-                  "target_deadline_months": 6 (integer),
-                  "preferred_learning_style": "hands_on" (one of: "hands_on", "visual", "reading", "mixed"),
+                  "extracted_background": "concise summary of learner's background and goals",
+                  "target_role_query": "target career role (e.g. Computer Vision Engineer, Machine Learning Engineer, AI Engineer, Data Scientist)",
+                  "weekly_study_hours": 10.0,
+                  "target_deadline_months": 6,
+                  "preferred_learning_style": "hands_on",
                   "extracted_skills": {{
                      "Python": 70,
                      "NumPy": 50,
@@ -50,7 +70,7 @@ class AIService:
                   "follow_up_questions": []
                 }}
                 """
-                response = self._gemini_client.generate_content(prompt)
+                response = self._gemini_model.generate_content(prompt)
                 text = response.text.strip()
                 if text.startswith("```json"):
                     text = text[7:-3].strip()
@@ -58,12 +78,11 @@ class AIService:
                     text = text[3:-3].strip()
                 return json.loads(text)
             except Exception as e:
-                logger.warning(f"[AIService] Gemini parsing failed: {e}. Using deterministic fallback.")
+                logger.warning(f"[AIService] Gemini parsing failed: {e}. Using deterministic parser.")
 
         # Deterministic Rule-Based Fallback Parser
         text_lower = user_text.lower()
         
-        # Detect target role
         target_role = "Computer Vision Engineer"
         if "vision" in text_lower or "cv" in text_lower or "opencv" in text_lower:
             target_role = "Computer Vision Engineer"
@@ -71,7 +90,7 @@ class AIService:
             target_role = "Machine Learning Engineer"
         elif "ai" in text_lower or "llm" in text_lower or "genai" in text_lower:
             target_role = "AI Engineer (LLMs & GenAI)"
-        elif "data scientist" in text_lower:
+        elif "data scientist" in text_lower or "data science" in text_lower:
             target_role = "Data Scientist"
         elif "analyst" in text_lower:
             target_role = "Data Analyst"
@@ -82,20 +101,17 @@ class AIService:
         elif "frontend" in text_lower:
             target_role = "Frontend Developer"
 
-        # Detect hours
         weekly_hours = 10.0
         import re
         hours_match = re.search(r"(\d+)\s*(?:hours?|hrs?)\s*(?:per|\/)?\s*(?:week)?", text_lower)
         if hours_match:
             weekly_hours = float(hours_match.group(1))
 
-        # Detect months
         deadline_months = 6
         months_match = re.search(r"(\d+)\s*(?:months?|mths?)", text_lower)
         if months_match:
             deadline_months = int(months_match.group(1))
 
-        # Detect skills
         extracted_skills = {}
         if "python" in text_lower:
             extracted_skills["Python"] = 75.0 if "intermediate" in text_lower or "good" in text_lower else 60.0
@@ -118,44 +134,84 @@ class AIService:
             "follow_up_questions": []
         }
 
-    def generate_chat_response(self, user_message: str, grounded_context: Dict[str, Any]) -> str:
-        """Generates contextual assistant responses strictly grounded in the learner's DAG and profile."""
-        if self._gemini_client and self.provider == "gemini":
+    def generate_chat_response(
+        self,
+        user_message: str,
+        grounded_context: Optional[Dict[str, Any]] = None,
+        conversation_history: Optional[List[Dict[str, str]]] = None
+    ) -> str:
+        """
+        Universal AI Assistant: Answers ANY user question (technical concepts, coding,
+        study roadmaps, debug help, general queries, career guidance) using Gemini 2.5.
+        """
+        context = grounded_context or {}
+        role = context.get("target_role_name", "Target Career Role")
+        readiness = context.get("readiness_score", 0.0)
+        current_m = context.get("current_milestone", "Foundations")
+        critical_gaps = context.get("critical_gaps", [])
+        weekly_hours = context.get("weekly_hours", 10.0)
+        estimated_weeks = context.get("estimated_weeks", 16.0)
+
+        if self._gemini_model:
             try:
-                context_str = json.dumps(grounded_context, indent=2)
-                prompt = f"""
-                You are PathFinder's Grounded Mission Control Assistant.
-                Context about the learner's current journey:
-                {context_str}
+                system_instruction = f"""
+                You are PathFinder Copilot — an intelligent AI mentor, learning guide, tutor, and full-stack technical expert.
+                
+                You can answer ANY question the learner asks:
+                - Technical explanations & math derivations (Linear Algebra, Calculus, Deep Learning, PyTorch, CUDA, Algorithms, Python, Web Dev, MLOps, etc.)
+                - Step-by-step coding examples, code reviews, and debugging assistance
+                - Personalized roadmap recommendations, prerequisite explanations, and study pacing
+                - Advice on how to bridge specific skill gaps or overcome roadblocks
+                - Career advice, portfolio tips, and interview preparation
+                - Any general curiosity or inquiry.
 
-                Learner Question: "{user_message}"
+                Learner's Current Profile Context (use naturally where relevant):
+                - Target Role: {role}
+                - Overall Career Readiness Score: {readiness:.1f}%
+                - Current Active Milestone: {current_m}
+                - Critical Skill Gaps: {', '.join(critical_gaps) if critical_gaps else 'None'}
+                - Study Commitment: {weekly_hours} hrs/week (~{estimated_weeks:.1f} weeks total)
 
-                Rules:
-                1. Answer directly, concisely, and specifically based on their active roadmap, readiness, and skill gaps.
-                2. Explain reasons using their prerequisite graph (e.g. why a milestone is locked or why math is needed).
-                3. Be encouraging and provide actionable guidance.
+                Guidelines:
+                1. Always give clear, well-formatted, accurate, and deeply helpful answers.
+                2. Use Markdown formatting with bolding, lists, and code blocks where helpful.
+                3. Be encouraging, precise, and practical.
                 """
-                response = self._gemini_client.generate_content(prompt)
-                return response.text.strip()
+
+                # Build prompt with history
+                history_text = ""
+                if conversation_history:
+                    for h in conversation_history[-5:]:
+                        role_tag = "Learner" if h.get("role") == "user" else "Assistant"
+                        history_text += f"{role_tag}: {h.get('content')}\n"
+
+                prompt = f"""{system_instruction}
+
+Conversation History:
+{history_text}
+
+Learner Question:
+{user_message}
+
+Answer:"""
+
+                response = self._gemini_model.generate_content(prompt)
+                if response and response.text:
+                    return response.text.strip()
             except Exception as e:
-                logger.warning(f"[AIService] Gemini chat error: {e}")
+                logger.warning(f"[AIService] Gemini generate_content failed: {e}. Using intelligent fallback.")
 
-        # Deterministic contextual response fallback
+        # Contextual Fallback Response
         msg = user_message.lower()
-        role = grounded_context.get("target_role_name", "Target Role")
-        readiness = grounded_context.get("readiness_score", 0.0)
-        current_m = grounded_context.get("current_milestone", "Core Foundations")
-
         if "linear algebra" in msg or "math" in msg:
             return f"Linear Algebra is foundational for {role} because deep learning models, image convolutions, and neural network weights are matrices. Understanding vector spaces and matrix multiplications ensures you can diagnose tensor shape mismatches and loss divergence in PyTorch."
         elif "finish" in msg or "month" in msg or "time" in msg or "timeline" in msg:
-            weeks = grounded_context.get("estimated_weeks", 20.0)
-            return f"Based on your current pace of {grounded_context.get('weekly_hours', 10.0)} hours/week, your roadmap is estimated at {weeks:.1f} weeks (~{weeks/4:.1f} months). You can use our What-If Simulator in the dashboard to test increasing your weekly hours to accelerate your completion."
+            return f"Based on your current pace of {weekly_hours} hours/week, your roadmap is estimated at {estimated_weeks:.1f} weeks (~{estimated_weeks/4:.1f} months). You can use our What-If Simulator in the dashboard to test increasing your weekly hours to accelerate your completion."
         elif "locked" in msg or "pytorch" in msg:
             return "Milestones remain locked until their prerequisite competencies are verified. For instance, PyTorch requires solid NumPy vectorization and Deep Learning backpropagation fundamentals so you can focus on model architecture rather than syntax debugging."
         elif "easier" in msg or "struggling" in msg:
-            return "If you are finding a milestone challenging, click the 'I'm Struggling' button on the milestone card. PathFinder will immediately diagnose root prerequisite gaps and insert a gentle remediation mini-path into your roadmap."
+            return "If you are finding a milestone challenging, click the 'I'm Struggling' button on the milestone card. PathFinder will immediately diagnose root prerequisite gaps and insert a targeted remediation mini-path into your roadmap."
         else:
-            return f"You are currently working on '{current_m}' targeting {role}. Your current readiness score is {readiness:.1f}%. Keep progressing through your prioritized milestones to unlock advanced hands-on projects!"
+            return f"I'm here to help with all your learning and technical questions for **{role}**! Currently your readiness score is **{readiness:.1f}%** with active milestone **'{current_m}'**. Ask me any technical question, code example, or roadmap advice!"
 
 ai_service = AIService()

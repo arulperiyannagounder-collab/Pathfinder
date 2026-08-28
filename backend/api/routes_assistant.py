@@ -38,9 +38,11 @@ def chat_with_assistant(req: AssistantChatRequest, db: Session = Depends(get_db)
         "estimated_weeks": path.estimated_weeks if path else 20.0
     }
 
+    conv_hist = [{"role": m.role, "content": m.content} for m in (req.conversation_history or [])]
     reply = ai_service.generate_chat_response(
         user_message=req.message,
-        grounded_context=grounded_context
+        grounded_context=grounded_context,
+        conversation_history=conv_hist
     )
 
     suggested_actions = [

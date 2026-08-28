@@ -18,9 +18,9 @@ class Settings(BaseSettings):
     
     # AI Providers
     AI_PROVIDER: str = "gemini" # options: gemini, openai, local, mock
-    GEMINI_API_KEY: str = ""
-    OPENAI_API_KEY: str = ""
-    DEFAULT_MODEL_NAME: str = "gemini-1.5-flash"
+    GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
+    OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "")
+    DEFAULT_MODEL_NAME: str = "gemini-2.5-flash"
     
     # Vector Engine
     VECTOR_BACKEND: str = "memory"
