@@ -70,13 +70,13 @@ export function StudyAuthPortal({
   const [activeTab, setActiveTab] = useState<"enrollment" | "signin">("enrollment");
 
   // Sign In Form State
-  const [signInEmail, setSignInEmail] = useState<string>("alex.m@university.edu");
-  const [signInPassword, setSignInPassword] = useState<string>("••••••••");
+  const [signInEmail, setSignInEmail] = useState<string>("");
+  const [signInPassword, setSignInPassword] = useState<string>("");
 
   // Custom Intake / Registration State
-  const [name, setName] = useState<string>("Alex Morgan");
-  const [email, setEmail] = useState<string>("alex.m@university.edu");
-  const [college, setCollege] = useState<string>("Engineering College");
+  const [name, setName] = useState<string>("");
+  const [email, setEmail] = useState<string>("");
+  const [college, setCollege] = useState<string>("");
   const [skillLevel, setSkillLevel] = useState<"Beginner" | "Intermediate" | "Advanced">("Intermediate");
   const [targetCourse, setTargetCourse] = useState<string>("Computer Vision & Edge AI");
   const [learningGoal, setLearningGoal] = useState<string>("Fast-Track Placement Prep (8–10 Weeks)");
@@ -727,7 +727,7 @@ export function StudyAuthPortal({
                           required
                           value={name}
                           onChange={(e) => setName(e.target.value)}
-                          placeholder="e.g. Alex Morgan"
+                          placeholder="Enter your full name"
                           className={`w-full pl-8 pr-3 py-2 rounded-xl text-xs focus:outline-none focus:ring-1 ${
                             isDark
                               ? "bg-slate-900/80 border border-slate-700/80 text-white placeholder-slate-500 focus:border-emerald-400 focus:ring-emerald-400"
@@ -748,7 +748,7 @@ export function StudyAuthPortal({
                           required
                           value={college}
                           onChange={(e) => setCollege(e.target.value)}
-                          placeholder="e.g. Engineering College"
+                          placeholder="Enter your college / institution"
                           className={`w-full pl-8 pr-3 py-2 rounded-xl text-xs focus:outline-none focus:ring-1 ${
                             isDark
                               ? "bg-slate-900/80 border border-slate-700/80 text-white placeholder-slate-500 focus:border-emerald-400 focus:ring-emerald-400"
@@ -1052,7 +1052,7 @@ export function StudyAuthPortal({
                             ? "bg-slate-900/80 border border-slate-700/80 text-white placeholder-slate-500 focus:border-emerald-400 focus:ring-emerald-400"
                             : "bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-600 focus:ring-emerald-500"
                         }`}
-                        placeholder="student@university.edu"
+                        placeholder="Enter your student email"
                       />
                     </div>
                   </div>
@@ -1078,7 +1078,7 @@ export function StudyAuthPortal({
                             ? "bg-slate-900/80 border border-slate-700/80 text-white placeholder-slate-500 focus:border-emerald-400 focus:ring-emerald-400"
                             : "bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-600 focus:ring-emerald-500"
                         }`}
-                        placeholder="••••••••"
+                        placeholder="Enter your password"
                       />
                     </div>
                   </div>
