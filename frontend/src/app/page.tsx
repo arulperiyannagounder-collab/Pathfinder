@@ -495,6 +495,17 @@ export default function Home() {
     }
   };
 
+  // 🚪 Full Auth Portal Gatekeeper: When user is not authenticated, show StudyAuthPortal first!
+  if (!isAuthenticated) {
+    return (
+      <StudyAuthPortal
+        onLoginLearner={(learner) => handleSelectLearner(learner, true)}
+        onRegisterCustom={(data) => handleRegisterCustomEnhanced(data)}
+        isLiveBackend={isLiveBackend}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col selection:bg-emerald-500 dark:selection:bg-white dark:selection:text-black selection:text-white transition-colors duration-300">
       
@@ -509,6 +520,7 @@ export default function Home() {
         onOpenWhatIf={() => setIsSimulatorOpen(true)}
         onOpenAssistant={() => setIsAssistantOpen(true)}
         onOpenAuth={() => setIsAuthOpen(true)}
+        onSignOut={() => setIsAuthenticated(false)}
         isLiveBackend={isLiveBackend}
         theme={theme}
         onToggleTheme={toggleTheme}

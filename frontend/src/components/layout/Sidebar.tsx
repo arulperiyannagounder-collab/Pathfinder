@@ -356,6 +356,19 @@ export function Sidebar({
                     <LogIn className="h-3.5 w-3.5" />
                     <span>Open Auth & Custom Profile</span>
                   </Button>
+
+                  {onSignOut && (
+                    <button
+                      onClick={() => {
+                        setIsUserMenuOpen(false);
+                        onSignOut();
+                      }}
+                      className="w-full py-1.5 px-3 rounded-xl border border-border hover:border-rose-500/30 hover:bg-rose-500/10 text-foreground-muted hover:text-rose-500 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                    >
+                      <User className="h-3.5 w-3.5" />
+                      <span>Switch Student / Portal Gate</span>
+                    </button>
+                  )}
                 </div>
               </div>
             )}

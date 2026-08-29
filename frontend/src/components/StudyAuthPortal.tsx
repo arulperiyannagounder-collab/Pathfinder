@@ -2,29 +2,24 @@
 
 import React, { useState } from "react";
 import {
-  Compass,
-  GraduationCap,
   BookOpen,
-  Layers,
-  Cpu,
-  Bot,
-  CheckCircle2,
-  ArrowRight,
-  ShieldCheck,
   Zap,
   Award,
-  Clock,
   Flame,
   User,
   Mail,
   Lock,
   School,
-  Target,
-  BarChart2,
-  Code2,
   Check,
+  Sparkles,
+  ArrowRight,
+  ShieldCheck,
+  CheckCircle2,
   Sliders,
-  Sparkles
+  Plus,
+  X,
+  Search,
+  Lightbulb
 } from "lucide-react";
 import { Button } from "./ui/Button";
 import { Badge } from "./ui/Badge";
@@ -54,73 +49,127 @@ export function StudyAuthPortal({
   onRegisterCustom,
   isLiveBackend = false,
 }: StudyAuthPortalProps) {
-  const [activeTab, setActiveTab] = useState<"quick" | "customize" | "signin">("quick");
+  const [activeTab, setActiveTab] = useState<"enrollment" | "signin">("enrollment");
 
   // Sign In Form State
   const [signInEmail, setSignInEmail] = useState<string>("arul.p@university.edu");
   const [signInPassword, setSignInPassword] = useState<string>("••••••••");
 
   // Custom Intake / Registration State
-  const [name, setName] = useState<string>("");
-  const [email, setEmail] = useState<string>("");
+  const [name, setName] = useState<string>("ARUL .P");
+  const [email, setEmail] = useState<string>("arul.p@university.edu");
   const [college, setCollege] = useState<string>("Engineering College");
   const [skillLevel, setSkillLevel] = useState<"Beginner" | "Intermediate" | "Advanced">("Intermediate");
-  const [targetCourse, setTargetCourse] = useState<string>("Computer Vision & Edge AI Engineer");
+  const [targetCourse, setTargetCourse] = useState<string>("Computer Vision & Edge AI");
   const [learningGoal, setLearningGoal] = useState<string>("Fast-Track Placement Prep (8–10 Weeks)");
   const [weeklyHours, setWeeklyHours] = useState<number>(14);
-  const [selectedPriorSkills, setSelectedPriorSkills] = useState<string[]>([
+
+  // Unstop-Style Skill Tags State
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([
     "Python",
     "Linear Algebra",
-    "PyTorch Basics",
+    "PyTorch",
+    "SQL",
+    "OpenCV",
   ]);
+  const [skillInput, setSkillInput] = useState<string>("");
 
-  // Clean, concise level options (no verbose clutter)
+  // All suggestions
+  const suggestedSkillsPool = [
+    "CSS",
+    "Data Structures and Algorithms",
+    "HTML",
+    "Java",
+    "JavaScript",
+    "Machine Learning Concepts",
+    "Python",
+    "SQL",
+    "PyTorch",
+    "TensorFlow",
+    "OpenCV",
+    "FastAPI",
+    "Docker",
+    "ROS2",
+    "CUDA",
+    "Next.js",
+    "Pandas",
+    "Kubernetes",
+    "Microsoft SQL Server",
+    "Linux",
+    "Git",
+    "NLP",
+    "Scikit-Learn",
+    "Computer Vision",
+    "TypeScript",
+    "C++",
+    "Cloud Computing",
+  ];
+
+  // Filter suggestions to exclude already selected ones
+  const availableSuggestions = suggestedSkillsPool.filter(
+    (s) => !selectedSkills.some((sel) => sel.toLowerCase() === s.toLowerCase())
+  );
+
+  // Experience level options
   const skillLevelOptions = [
     {
       id: "Beginner",
       title: "Beginner",
       subtitle: "Level 1–2 • Starting Fresh",
-      icon: BookOpen,
     },
     {
       id: "Intermediate",
       title: "Intermediate",
       subtitle: "Level 2–3 • Hands-on Projects",
-      icon: Zap,
     },
     {
       id: "Advanced",
       title: "Advanced",
       subtitle: "Level 4–5 • Placement Ready",
-      icon: Award,
     },
   ];
 
-  // Clean course tracks
-  const courseTracks = [
+  // Comprehensive Specialization Tracks without clunky square icons
+  const specializationTracks = [
     {
-      id: "Computer Vision & Edge AI Engineer",
+      id: "Computer Vision & Edge AI",
       title: "Computer Vision & Edge AI",
-      tags: "PyTorch • YOLOv8 • OpenCV • TensorRT",
-      icon: Cpu,
+      skills: "PyTorch • YOLOv8 • OpenCV • TensorRT",
     },
     {
-      id: "Full Stack AI & ML Systems Engineer",
-      title: "Full Stack AI Systems",
-      tags: "FastAPI • Vector DBs • RAG • Next.js",
-      icon: Code2,
+      id: "Full Stack AI & LLMs",
+      title: "Full Stack AI & LLMs",
+      skills: "FastAPI • Vector DBs • RAG • Next.js",
     },
     {
-      id: "Embedded AI & Robotics Engineer",
+      id: "Embedded AI & Robotics",
       title: "Embedded AI & Robotics",
-      tags: "ROS2 • C++20 • CUDA • Jetson",
-      icon: Bot,
+      skills: "ROS2 • C++20 • CUDA • Jetson",
     },
     {
-      id: "Data Intelligence & MLOps Engineer",
-      title: "MLOps & Data Platform",
-      tags: "Kubeflow • MLflow • CI/CD • Ray",
-      icon: Layers,
+      id: "MLOps & Platform Engineering",
+      title: "MLOps & Platform Engineering",
+      skills: "Kubeflow • MLflow • CI/CD • Ray",
+    },
+    {
+      id: "Data Science & Analytics",
+      title: "Data Science & Analytics",
+      skills: "Pandas • Scikit-Learn • SQL • BigQuery",
+    },
+    {
+      id: "NLP & Generative AI Systems",
+      title: "NLP & Generative AI Systems",
+      skills: "Transformers • LangChain • Fine-tuning",
+    },
+    {
+      id: "Cloud AI & DevOps Architecture",
+      title: "Cloud AI & DevOps Architecture",
+      skills: "AWS • Docker • Terraform • Microservices",
+    },
+    {
+      id: "Cybersecurity & AI Defense",
+      title: "Cybersecurity & AI Defense",
+      skills: "Threat Detection • SIEM • Cryptography",
     },
   ];
 
@@ -148,24 +197,34 @@ export function StudyAuthPortal({
     },
   ];
 
-  const availablePriorSkills = [
-    "Python",
-    "C++",
-    "Linear Algebra",
-    "PyTorch",
-    "OpenCV",
-    "FastAPI",
-    "React",
-    "ROS2",
-    "Docker",
-    "Git",
-  ];
+  // Add skill tag
+  const handleAddSkill = (skillToAdd: string) => {
+    const trimmed = skillToAdd.trim();
+    if (!trimmed) return;
+    if (!selectedSkills.some((s) => s.toLowerCase() === trimmed.toLowerCase())) {
+      setSelectedSkills([...selectedSkills, trimmed]);
+    }
+    setSkillInput("");
+  };
 
-  const togglePriorSkill = (skill: string) => {
-    if (selectedPriorSkills.includes(skill)) {
-      setSelectedPriorSkills(selectedPriorSkills.filter((s) => s !== skill));
-    } else {
-      setSelectedPriorSkills([...selectedPriorSkills, skill]);
+  // Remove skill tag
+  const handleRemoveSkill = (skillToRemove: string) => {
+    setSelectedSkills(selectedSkills.filter((s) => s !== skillToRemove));
+  };
+
+  // Quick Persona Select (e.g. Arul, Akash, Pratheesh, Bhavvya)
+  const handleSelectQuickName = (learner: LearnerProfile) => {
+    setName(learner.name);
+    setEmail(learner.name.toLowerCase().replace(/[^a-z0-9]/g, ".") + "@university.edu");
+    setCollege(learner.college || "Engineering College");
+    setWeeklyHours(learner.weeklyAvailabilityHours || 14);
+    
+    // Match specialization track if applicable
+    const matchedTrack = specializationTracks.find(t => 
+      learner.targetRole.toLowerCase().includes(t.title.toLowerCase().split(" ")[0])
+    );
+    if (matchedTrack) {
+      setTargetCourse(matchedTrack.id);
     }
   };
 
@@ -183,7 +242,7 @@ export function StudyAuthPortal({
       learningGoal,
       weeklyHours,
       timelineWeeks: selectedGoalObj.weeks,
-      priorSkills: selectedPriorSkills,
+      priorSkills: selectedSkills,
     });
   };
 
@@ -231,10 +290,10 @@ export function StudyAuthPortal({
           DAG(V, E)
         </div>
 
-        {/* Side Achievement Cards */}
+        {/* Side Achievement Badges */}
         <div className="absolute top-36 left-8 hidden xl:flex items-center gap-3 p-3 rounded-2xl bg-white/90 border border-emerald-100 shadow-lg shadow-emerald-950/5 backdrop-blur-md animate-float-slow">
           <div className="h-8 w-8 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-700">
-            <GraduationCap className="h-4 w-4" />
+            <BookOpen className="h-4 w-4" />
           </div>
           <div>
             <div className="text-xs font-bold text-slate-800">AI Learning Platform</div>
@@ -280,12 +339,12 @@ export function StudyAuthPortal({
       </header>
 
       {/* Main Content Area */}
-      <main className="relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 py-8 flex flex-col justify-center items-center">
+      <main className="relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 py-6 flex flex-col justify-center items-center">
         
         {/* Title & Brand Icon */}
-        <div className="text-center max-w-xl mx-auto mb-6 space-y-2 flex flex-col items-center">
-          <div className="p-2.5 rounded-3xl bg-white border border-slate-200 shadow-md shadow-slate-200/50 mb-1 hover:scale-105 transition-all">
-            <PathFinderLogo size={52} variant="original" />
+        <div className="text-center max-w-xl mx-auto mb-5 space-y-1.5 flex flex-col items-center">
+          <div className="p-2 rounded-2xl bg-white border border-slate-200 shadow-sm mb-1 hover:scale-105 transition-all">
+            <PathFinderLogo size={42} variant="original" />
           </div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold shadow-xs">
             <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
@@ -295,7 +354,7 @@ export function StudyAuthPortal({
             Sign In to Your Learning Path
           </h1>
           <p className="text-xs sm:text-sm text-slate-500">
-            Select a student profile, customize your learning track, or sign in directly.
+            Configure your skill profile, choose your track, or sign in directly.
           </p>
         </div>
 
@@ -303,34 +362,22 @@ export function StudyAuthPortal({
         <div className="w-full bg-white/95 border border-emerald-100/90 rounded-3xl shadow-xl shadow-slate-200/60 backdrop-blur-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
           
           {/* Navigation Tabs */}
-          <div className="grid grid-cols-3 border-b border-emerald-100 bg-emerald-50/40 p-1.5 gap-1 text-xs">
+          <div className="grid grid-cols-2 border-b border-emerald-100 bg-emerald-50/40 p-1.5 gap-1.5 text-xs">
             <button
-              onClick={() => setActiveTab("quick")}
-              className={`py-2 px-3 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                activeTab === "quick"
-                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/25 scale-[1.01]"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-white/80"
-              }`}
-            >
-              <Zap className="h-4 w-4" />
-              <span>1-Click Student Pass</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab("customize")}
-              className={`py-2 px-3 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                activeTab === "customize"
+              onClick={() => setActiveTab("enrollment")}
+              className={`py-2.5 px-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                activeTab === "enrollment"
                   ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/25 scale-[1.01]"
                   : "text-slate-600 hover:text-slate-900 hover:bg-white/80"
               }`}
             >
               <Sliders className="h-4 w-4" />
-              <span>Custom Enrollment</span>
+              <span>Enrollment</span>
             </button>
 
             <button
               onClick={() => setActiveTab("signin")}
-              className={`py-2 px-3 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+              className={`py-2.5 px-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 activeTab === "signin"
                   ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/25 scale-[1.01]"
                   : "text-slate-600 hover:text-slate-900 hover:bg-white/80"
@@ -341,89 +388,57 @@ export function StudyAuthPortal({
             </button>
           </div>
 
-          {/* TAB 1: 1-CLICK QUICK STUDENT PROFILES */}
-          {activeTab === "quick" && (
-            <div className="p-6 sm:p-7 space-y-4 animate-in fade-in duration-150">
-              <div className="flex items-center justify-between pb-1">
-                <div>
-                  <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                    <GraduationCap className="h-4 w-4 text-emerald-600" />
-                    <span>Select Active Student Profile</span>
-                  </h2>
-                  <p className="text-[11px] text-slate-500 font-medium">
-                    1-Click instant launch for student team personas.
-                  </p>
-                </div>
-                <Badge variant="success" size="sm">Ready</Badge>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {teamAetosLearners.map((learner) => (
-                  <div
-                    key={learner.id}
-                    onClick={() => onLoginLearner(learner)}
-                    className="p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-emerald-500 hover:bg-emerald-50/40 transition-all cursor-pointer group flex flex-col justify-between space-y-2.5 hover:scale-[1.01] shadow-xs"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center font-extrabold text-xs shadow-xs">
-                          {learner.name.charAt(0)}
-                        </div>
-                        <div>
-                          <div className="font-bold text-xs text-slate-900 group-hover:text-emerald-700 transition-colors">
-                            {learner.name}
-                          </div>
-                          <div className="text-[10px] text-slate-500 font-medium">
-                            {learner.college}
-                          </div>
-                        </div>
-                      </div>
-                      <Badge variant="muted" size="sm">
-                        {learner.careerReadinessScore}% Ready
-                      </Badge>
-                    </div>
-
-                    <div className="space-y-1">
-                      <div className="text-xs font-bold text-emerald-700 truncate">
-                        {learner.targetRole}
-                      </div>
-                      <div className="text-[10px] text-slate-500 font-medium">
-                        {learner.weeklyAvailabilityHours} hrs/wk • {learner.timelineWeeks}w Roadmap
-                      </div>
-                    </div>
-
-                    <div className="pt-1.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-emerald-700 group-hover:translate-x-1 transition-transform">
-                      <span>Launch Roadmap</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="pt-2 text-center">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("customize")}
-                  className="text-xs text-slate-500 hover:text-emerald-700 transition-colors inline-flex items-center gap-1 cursor-pointer font-medium"
-                >
-                  <span>Need a customized role or pace?</span>
-                  <span className="font-bold text-emerald-600 underline">Customize profile &rarr;</span>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 2: CLEAN CUSTOM ENROLLMENT WITH STYLED QUESTION BOXES */}
-          {activeTab === "customize" && (
-            <form onSubmit={handleCustomSubmit} className="p-6 sm:p-7 space-y-4 animate-in fade-in duration-150">
+          {/* TAB 1: ENROLLMENT FORM */}
+          {activeTab === "enrollment" && (
+            <form onSubmit={handleCustomSubmit} className="p-5 sm:p-7 space-y-4 animate-in fade-in duration-150">
               
-              {/* Question 1: Student Information */}
+              {/* Question 1: Student Information with Quick Name Chips */}
               <div className="p-4 rounded-2xl bg-emerald-50/30 border border-emerald-100/90 space-y-3">
-                <div className="flex items-center gap-2">
-                  <div className="h-6 w-6 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-[11px] font-bold">
-                    1
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="h-6 w-6 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-[11px] font-bold">
+                      1
+                    </div>
+                    <span className="text-xs font-bold text-slate-800">Your Student Information</span>
                   </div>
-                  <span className="text-xs font-bold text-slate-800">Your Student Information</span>
+                  
+                  {/* Quick Name Autofill */}
+                  <div className="hidden sm:flex items-center gap-1 text-[11px]">
+                    <span className="text-slate-400 font-medium mr-1">Quick select:</span>
+                    {teamAetosLearners.map((learner) => (
+                      <button
+                        type="button"
+                        key={learner.id}
+                        onClick={() => handleSelectQuickName(learner)}
+                        className={`px-2 py-0.5 rounded-lg font-bold transition-all cursor-pointer ${
+                          name === learner.name
+                            ? "bg-emerald-600 text-white shadow-xs"
+                            : "bg-white border border-slate-200 text-slate-600 hover:border-emerald-500 hover:text-emerald-700"
+                        }`}
+                      >
+                        {learner.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Mobile Quick Names */}
+                <div className="flex sm:hidden flex-wrap items-center gap-1 text-[11px] pt-0.5">
+                  <span className="text-slate-400 font-medium text-[10px] w-full">Quick name select:</span>
+                  {teamAetosLearners.map((learner) => (
+                    <button
+                      type="button"
+                      key={learner.id}
+                      onClick={() => handleSelectQuickName(learner)}
+                      className={`px-2 py-0.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        name === learner.name
+                          ? "bg-emerald-600 text-white shadow-xs"
+                          : "bg-white border border-slate-200 text-slate-600 hover:border-emerald-500"
+                      }`}
+                    >
+                      {learner.name}
+                    </button>
+                  ))}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -436,7 +451,7 @@ export function StudyAuthPortal({
                         required
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="e.g. Arun Kumar"
+                        placeholder="e.g. ARUL .P"
                         className="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-500"
                       />
                     </div>
@@ -471,7 +486,6 @@ export function StudyAuthPortal({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {skillLevelOptions.map((opt) => {
                     const isSelected = skillLevel === opt.id;
-                    const Icon = opt.icon;
                     return (
                       <div
                         key={opt.id}
@@ -482,12 +496,9 @@ export function StudyAuthPortal({
                             : "border-slate-200 bg-white/70 hover:border-teal-300 text-slate-700"
                         }`}
                       >
-                        <div className="flex items-center gap-2">
-                          <Icon className={`h-4 w-4 ${isSelected ? "text-teal-600" : "text-slate-400"}`} />
-                          <div>
-                            <div className="text-xs font-bold text-slate-900">{opt.title}</div>
-                            <div className="text-[10px] text-slate-500 font-medium">{opt.subtitle}</div>
-                          </div>
+                        <div>
+                          <div className="text-xs font-bold text-slate-900">{opt.title}</div>
+                          <div className="text-[10px] text-slate-500 font-medium">{opt.subtitle}</div>
                         </div>
                         {isSelected && <Check className="h-4 w-4 text-teal-600 shrink-0" />}
                       </div>
@@ -496,39 +507,42 @@ export function StudyAuthPortal({
                 </div>
               </div>
 
-              {/* Question 3: Specialization Track */}
-              <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/90 space-y-2.5">
-                <div className="flex items-center gap-2">
-                  <div className="h-6 w-6 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-[11px] font-bold">
-                    3
+              {/* Question 3: Target Specialization Track (Expanded, Clean, No Clunky Icons) */}
+              <div className="p-4 rounded-2xl bg-indigo-50/20 border border-indigo-100/90 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="h-6 w-6 rounded-lg bg-indigo-100 text-indigo-800 flex items-center justify-center text-[11px] font-bold">
+                      3
+                    </div>
+                    <span className="text-xs font-bold text-slate-800">Target Specialization Track</span>
                   </div>
-                  <span className="text-xs font-bold text-slate-800">Target Specialization Track</span>
+                  <span className="text-[10px] text-indigo-700 font-bold bg-indigo-100/70 px-2 py-0.5 rounded-full">
+                    {specializationTracks.length} Specializations
+                  </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {courseTracks.map((track) => {
+                  {specializationTracks.map((track) => {
                     const isSelected = targetCourse === track.id;
-                    const Icon = track.icon;
                     return (
                       <div
                         key={track.id}
                         onClick={() => setTargetCourse(track.id)}
-                        className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
                           isSelected
-                            ? "border-emerald-600 bg-white shadow-xs text-emerald-950 font-bold"
-                            : "border-slate-200 bg-white/70 hover:border-emerald-300 text-slate-700"
+                            ? "border-indigo-600 bg-white shadow-xs text-indigo-950 font-bold"
+                            : "border-slate-200 bg-white/70 hover:border-indigo-300 text-slate-700"
                         }`}
                       >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <div className={`p-1.5 rounded-lg ${isSelected ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
-                            <Icon className="h-3.5 w-3.5" />
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-slate-900 truncate">
+                            {track.title}
                           </div>
-                          <div className="min-w-0">
-                            <div className="text-xs font-bold text-slate-900 truncate">{track.title}</div>
-                            <div className="text-[10px] text-slate-500 font-mono truncate">{track.tags}</div>
+                          <div className="text-[10px] text-slate-500 font-mono truncate mt-0.5">
+                            {track.skills}
                           </div>
                         </div>
-                        {isSelected && <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0" />}
+                        {isSelected && <Check className="h-4 w-4 text-indigo-600 shrink-0" />}
                       </div>
                     );
                   })}
@@ -555,7 +569,7 @@ export function StudyAuthPortal({
                           setLearningGoal(g.title);
                           setWeeklyHours(g.hours);
                         }}
-                        className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                        className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                           isSelected
                             ? "border-amber-500 bg-white text-slate-900 font-bold shadow-xs"
                             : "border-slate-200 bg-white/70 text-slate-700 hover:border-amber-300"
@@ -592,36 +606,92 @@ export function StudyAuthPortal({
                 </div>
               </div>
 
-              {/* Question 5: Prior Tech Knowledge (Multi-Select Chips) */}
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              {/* Question 5: UNSTOP-STYLE SKILLS TAG MANAGER */}
+              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="h-6 w-6 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center text-[11px] font-bold">
-                      5
+                    <div className="h-6 w-6 rounded-lg bg-emerald-500 text-white flex items-center justify-center text-[11px] font-bold">
+                      <Check className="h-3.5 w-3.5" />
                     </div>
-                    <span className="text-xs font-bold text-slate-800">Prior Knowledge & Tech Stacks</span>
+                    <span className="text-xs font-bold text-slate-900">Skills</span>
                   </div>
-                  <span className="text-[10px] text-slate-400 font-medium">Tap to select</span>
+                  <Lightbulb className="h-4 w-4 text-amber-500" />
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
-                  {availablePriorSkills.map((skill) => {
-                    const active = selectedPriorSkills.includes(skill);
-                    return (
+                {/* 1. Active Selected Skill Tags (Unstop style with X remove) */}
+                {selectedSkills.length > 0 && (
+                  <div className="flex flex-wrap gap-2 pt-1 pb-2 border-b border-dashed border-slate-200">
+                    {selectedSkills.map((skill) => (
+                      <span
+                        key={skill}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
+                      >
+                        <span>{skill}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveSkill(skill)}
+                          className="h-4 w-4 rounded-full flex items-center justify-center hover:bg-sky-200 text-sky-700 transition-colors cursor-pointer"
+                          aria-label={`Remove ${skill}`}
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {/* 2. Suggestions Section (Dashed / Rounded Pills like Unstop) */}
+                <div className="space-y-1.5">
+                  <div className="text-[11px] font-semibold text-slate-500">
+                    Suggestions
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1">
+                    {availableSuggestions.slice(0, 14).map((suggestion) => (
                       <button
                         type="button"
-                        key={skill}
-                        onClick={() => togglePriorSkill(skill)}
-                        className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
-                          active
-                            ? "bg-emerald-600 text-white shadow-xs"
-                            : "bg-white border border-slate-200 text-slate-600 hover:border-slate-400"
-                        }`}
+                        key={suggestion}
+                        onClick={() => handleAddSkill(suggestion)}
+                        className="px-3 py-1 rounded-full border border-dashed border-slate-300 hover:border-emerald-500 bg-slate-50/70 hover:bg-emerald-50 text-slate-600 hover:text-emerald-800 text-[11px] font-medium transition-all cursor-pointer flex items-center gap-1 group"
                       >
-                        {active ? `✓ ${skill}` : `+ ${skill}`}
+                        <span>{suggestion}</span>
+                        <Plus className="h-3 w-3 text-slate-400 group-hover:text-emerald-600 transition-colors" />
                       </button>
-                    );
-                  })}
+                    ))}
+                  </div>
+                </div>
+
+                {/* 3. Skill Type & Add Input Field */}
+                <div className="space-y-1 pt-1">
+                  <label className="text-[11px] font-bold text-slate-600">
+                    Skills
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <div className="relative flex-1">
+                      <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                      <input
+                        type="text"
+                        value={skillInput}
+                        onChange={(e) => setSkillInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleAddSkill(skillInput);
+                          }
+                        }}
+                        placeholder="List your skills here, showcasing what you excel at (e.g. SQL, PyTorch, C++)"
+                        className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50/60 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-600 focus:ring-1 focus:ring-emerald-500"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleAddSkill(skillInput)}
+                      disabled={!skillInput.trim()}
+                      className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-1"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>Add</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -633,7 +703,7 @@ export function StudyAuthPortal({
                   size="md"
                   className="w-full text-xs font-bold gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/25 py-2.5"
                 >
-                  <Zap className="h-4 w-4" />
+                  <Sparkles className="h-4 w-4" />
                   <span>Initialize Learning Path & Enter</span>
                   <ArrowRight className="h-4 w-4" />
                 </Button>
@@ -641,7 +711,7 @@ export function StudyAuthPortal({
             </form>
           )}
 
-          {/* TAB 3: DIRECT EMAIL & PASSWORD SIGN IN */}
+          {/* TAB 2: DIRECT EMAIL & PASSWORD SIGN IN */}
           {activeTab === "signin" && (
             <form onSubmit={handleDirectSignIn} className="p-6 sm:p-7 space-y-4 animate-in fade-in duration-150">
               <div className="space-y-1.5">
@@ -697,7 +767,7 @@ export function StudyAuthPortal({
               <span>AI Career Readiness & Skill Twin Engine</span>
             </div>
             <div className="font-mono text-slate-400 text-[10px]">
-              v2.4
+              v2.5
             </div>
           </div>
         </div>
