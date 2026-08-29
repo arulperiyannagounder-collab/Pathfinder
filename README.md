@@ -783,12 +783,14 @@ It can be expanded later.
 * npm
 * pip
 
+Make sure Node.js, Python, Git, npm, and pip are available in your system PATH before starting the setup.
+
 ---
 
 ## Clone
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/pathfinder.git
+git clone https://github.com/arulperiyannagounder-collab/Pathfinder.git
 cd pathfinder
 ```
 
