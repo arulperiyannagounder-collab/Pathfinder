@@ -701,7 +701,7 @@ pathfinder/
 
 # Data Model
 
-The initial prototype uses a relatively small and understandable data model.
+The prototype currently uses a relatively small and understandable data model.
 
 ```text
 User
