@@ -40,3 +40,7 @@ Thumbs.db
 *.log
 *.docx
 *.tsbuildinfo
+
+# IDEs
+.vscode/
+.idea/
