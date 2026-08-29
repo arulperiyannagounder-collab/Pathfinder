@@ -227,5 +227,20 @@ class TestPathFinderBackend(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertTrue(r.json()["success"])
 
+    def test_08_get_role_by_id_endpoint(self):
+        """Verify GET /api/roles/{role_id} returns specific role details and 404 for invalid role."""
+        # 1. Valid role endpoint
+        r = client.get("/api/roles/role_cv_engineer")
+        self.assertEqual(r.status_code, 200)
+        role_data = r.json()
+        self.assertEqual(role_data["role_id"], "role_cv_engineer")
+        self.assertEqual(role_data["role_name"], "Computer Vision Engineer")
+        self.assertGreaterEqual(len(role_data["requirements"]), 1)
+
+        # 2. Invalid role endpoint (404 Not Found)
+        r_invalid = client.get("/api/roles/invalid_role_id_999")
+        self.assertEqual(r_invalid.status_code, 404)
+        self.assertEqual(r_invalid.json()["detail"], "Role not found")
+
 if __name__ == "__main__":
     unittest.main()
