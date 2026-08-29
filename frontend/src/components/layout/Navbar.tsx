@@ -227,10 +227,10 @@ export function Navbar({
                 <div className="px-2 pt-1 pb-2 border-b border-border flex items-center justify-between">
                   <div>
                     <div className="text-xs font-bold text-foreground">
-                      Team Aetos Profiles
+                      Student Account
                     </div>
                     <div className="text-[10px] text-foreground-subtle">
-                      1-Click Instant Persona Switcher
+                      Verified Skill Twin
                     </div>
                   </div>
                   <Badge variant={isLiveBackend ? "success" : "warning"} size="sm">
@@ -238,66 +238,30 @@ export function Navbar({
                   </Badge>
                 </div>
 
-                {/* Team Members List */}
-                <div className="space-y-1">
-                  {teamAetosLearners.map((learner) => {
-                    const isSelected = learner.id === activeLearner.id;
-                    return (
-                      <button
-                        key={learner.id}
-                        onClick={() => {
-                          onSelectLearner(learner);
-                          setIsUserMenuOpen(false);
-                        }}
-                        className={`w-full text-left p-2 rounded-2xl text-xs flex items-center justify-between transition-all cursor-pointer ${
-                          isSelected
-                            ? "bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-semibold shadow-xs"
-                            : "hover:bg-background-subtle text-foreground-muted hover:text-foreground"
-                        }`}
-                      >
-                        <div className="flex items-center gap-2">
-                          <div className="h-6 w-6 rounded-lg bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-[10px]">
-                            {learner.name.charAt(0)}
-                          </div>
-                          <div>
-                            <div className="font-bold text-foreground leading-tight">
-                              {learner.name} ({learner.college})
-                            </div>
-                            <div className="text-[10px] text-foreground-subtle truncate max-w-[160px]">
-                              {learner.targetRole}
-                            </div>
-                          </div>
-                        </div>
-                        {isSelected && <Check className="h-3.5 w-3.5 text-emerald-500" />}
-                      </button>
-                    );
-                  })}
+                {/* Active Student Info */}
+                <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-1">
+                  <div className="text-xs font-bold text-foreground">
+                    {activeLearner.name}
+                  </div>
+                  <div className="text-[11px] text-foreground-muted truncate">
+                    {activeLearner.targetRole}
+                  </div>
+                  <div className="text-[10px] text-foreground-subtle font-mono">
+                    {activeLearner.college}
+                  </div>
                 </div>
 
                 <div className="pt-2 border-t border-border flex flex-col gap-1.5">
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => {
-                      setIsUserMenuOpen(false);
-                      onOpenAuth();
-                    }}
-                    className="w-full text-xs gap-1.5"
-                  >
-                    <LogIn className="h-3.5 w-3.5" />
-                    <span>Open Auth Dialog</span>
-                  </Button>
-
                   {onSignOut && (
                     <button
                       onClick={() => {
                         setIsUserMenuOpen(false);
                         onSignOut();
                       }}
-                      className="w-full py-1.5 px-3 rounded-xl border border-border hover:border-rose-500/30 hover:bg-rose-500/10 text-foreground-muted hover:text-rose-500 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                      className="w-full py-2 px-3 rounded-xl border border-rose-500/20 hover:border-rose-500/40 bg-rose-500/5 hover:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                     >
                       <User className="h-3.5 w-3.5" />
-                      <span>Switch Student / Portal Gate</span>
+                      <span>Sign Out</span>
                     </button>
                   )}
                 </div>

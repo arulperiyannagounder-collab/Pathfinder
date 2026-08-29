@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   BookOpen,
   Zap,
@@ -19,7 +19,9 @@ import {
   Plus,
   X,
   Search,
-  Lightbulb
+  Lightbulb,
+  Sun,
+  Moon
 } from "lucide-react";
 import { Button } from "./ui/Button";
 import { Badge } from "./ui/Badge";
@@ -42,13 +44,21 @@ interface StudyAuthPortalProps {
   onLoginLearner: (learner: LearnerProfile) => void;
   onRegisterCustom: (data: CustomRegistrationData) => void;
   isLiveBackend?: boolean;
+  theme?: "light" | "dark";
+  onToggleTheme?: () => void;
 }
 
 export function StudyAuthPortal({
   onLoginLearner,
   onRegisterCustom,
   isLiveBackend = false,
+  theme: externalTheme,
+  onToggleTheme: externalToggleTheme,
 }: StudyAuthPortalProps) {
+  const [internalTheme, setInternalTheme] = useState<"light" | "dark">("dark");
+  const isDark = (externalTheme || internalTheme) === "dark";
+
+  // Tabs: "enrollment" | "signin"
   const [activeTab, setActiveTab] = useState<"enrollment" | "signin">("enrollment");
 
   // Sign In Form State
@@ -74,7 +84,38 @@ export function StudyAuthPortal({
   ]);
   const [skillInput, setSkillInput] = useState<string>("");
 
-  // All suggestions
+  // Theme synchronization on mount
+  useEffect(() => {
+    const saved = localStorage.getItem("pathfinder-theme") as "light" | "dark" | null;
+    if (saved) {
+      setInternalTheme(saved);
+      if (saved === "dark") {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+    } else {
+      setInternalTheme("dark");
+      document.documentElement.classList.add("dark");
+    }
+  }, []);
+
+  const handleToggleThemeLocal = () => {
+    if (externalToggleTheme) {
+      externalToggleTheme();
+    } else {
+      const next = isDark ? "light" : "dark";
+      setInternalTheme(next);
+      localStorage.setItem("pathfinder-theme", next);
+      if (next === "dark") {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+    }
+  };
+
+  // Suggestions pool
   const suggestedSkillsPool = [
     "CSS",
     "Data Structures and Algorithms",
@@ -105,12 +146,10 @@ export function StudyAuthPortal({
     "Cloud Computing",
   ];
 
-  // Filter suggestions to exclude already selected ones
   const availableSuggestions = suggestedSkillsPool.filter(
     (s) => !selectedSkills.some((sel) => sel.toLowerCase() === s.toLowerCase())
   );
 
-  // Experience level options
   const skillLevelOptions = [
     {
       id: "Beginner",
@@ -129,7 +168,6 @@ export function StudyAuthPortal({
     },
   ];
 
-  // Comprehensive Specialization Tracks without clunky square icons
   const specializationTracks = [
     {
       id: "Computer Vision & Edge AI",
@@ -197,7 +235,6 @@ export function StudyAuthPortal({
     },
   ];
 
-  // Add skill tag
   const handleAddSkill = (skillToAdd: string) => {
     const trimmed = skillToAdd.trim();
     if (!trimmed) return;
@@ -207,19 +244,16 @@ export function StudyAuthPortal({
     setSkillInput("");
   };
 
-  // Remove skill tag
   const handleRemoveSkill = (skillToRemove: string) => {
     setSelectedSkills(selectedSkills.filter((s) => s !== skillToRemove));
   };
 
-  // Quick Persona Select (e.g. Arul, Akash, Pratheesh, Bhavvya)
   const handleSelectQuickName = (learner: LearnerProfile) => {
     setName(learner.name);
     setEmail(learner.name.toLowerCase().replace(/[^a-z0-9]/g, ".") + "@university.edu");
     setCollege(learner.college || "Engineering College");
     setWeeklyHours(learner.weeklyAvailabilityHours || 14);
     
-    // Match specialization track if applicable
     const matchedTrack = specializationTracks.find(t => 
       learner.targetRole.toLowerCase().includes(t.title.toLowerCase().split(" ")[0])
     );
@@ -256,525 +290,800 @@ export function StudyAuthPortal({
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-slate-50 via-emerald-50/30 to-teal-50/40 text-slate-900 flex flex-col justify-between selection:bg-emerald-500 selection:text-white">
-      
-      {/* Background Soft Glows */}
+    <div
+      className={`min-h-screen relative overflow-hidden transition-colors duration-300 flex flex-col justify-between selection:bg-emerald-500 selection:text-white ${
+        isDark
+          ? "bg-[#070D1B] text-slate-100"
+          : "bg-gradient-to-br from-slate-50 via-emerald-50/40 to-teal-50/40 text-slate-900"
+      }`}
+    >
+      {/* Background Ambient Lighting & Glows */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute -top-36 -left-36 w-[600px] h-[600px] rounded-full bg-emerald-400/12 blur-[130px] animate-study-glow" />
-        <div className="absolute top-1/3 -right-36 w-[620px] h-[620px] rounded-full bg-teal-400/10 blur-[140px] animate-study-glow" style={{ animationDelay: "2s" }} />
-        <div className="absolute -bottom-36 left-1/3 w-[650px] h-[650px] rounded-full bg-sky-300/12 blur-[150px] animate-study-glow" style={{ animationDelay: "4s" }} />
-        
-        {/* Subtle grid */}
+        <div
+          className={`absolute -top-40 -left-40 w-[650px] h-[650px] rounded-full blur-[150px] animate-study-glow ${
+            isDark ? "bg-emerald-500/10" : "bg-emerald-400/15"
+          }`}
+        />
+        <div
+          className={`absolute top-1/2 left-1/4 w-[500px] h-[500px] rounded-full blur-[160px] animate-study-glow ${
+            isDark ? "bg-teal-500/8" : "bg-teal-400/12"
+          }`}
+          style={{ animationDelay: "2s" }}
+        />
+        <div
+          className={`absolute -bottom-40 right-1/4 w-[600px] h-[600px] rounded-full blur-[160px] animate-study-glow ${
+            isDark ? "bg-sky-500/8" : "bg-sky-300/15"
+          }`}
+          style={{ animationDelay: "4s" }}
+        />
+
+        {/* Subtle grid pattern */}
         <div
           className="absolute inset-0 opacity-[0.03]"
           style={{
-            backgroundImage: `radial-gradient(circle at 1px 1px, rgba(15, 23, 42, 0.8) 1px, transparent 0)`,
-            backgroundSize: "32px 32px",
+            backgroundImage: `radial-gradient(circle at 1px 1px, ${isDark ? "rgba(255, 255, 255, 0.9)" : "rgba(15, 23, 42, 0.8)"} 1px, transparent 0)`,
+            backgroundSize: "36px 36px",
           }}
         />
 
-        {/* Ambient Math & AI Floating Symbols */}
-        <div className="absolute top-24 left-[8%] text-emerald-700/20 text-3xl font-serif font-extrabold select-none animate-float-slow hidden md:block">
+        {/* Ambient Floating Math & DAG Symbols */}
+        <div
+          className={`absolute top-28 left-[6%] text-3xl font-serif font-extrabold select-none animate-float-slow hidden md:block ${
+            isDark ? "text-emerald-400/20" : "text-emerald-700/20"
+          }`}
+        >
           ∑
         </div>
-        <div className="absolute top-48 left-[18%] text-teal-700/20 text-2xl font-mono select-none animate-float-reverse hidden md:block">
+        <div
+          className={`absolute top-64 left-[14%] text-2xl font-mono select-none animate-float-reverse hidden md:block ${
+            isDark ? "text-teal-400/20" : "text-teal-700/20"
+          }`}
+        >
           ∫ f(x) dx
         </div>
-        <div className="absolute bottom-36 left-[12%] text-emerald-700/25 text-3xl font-mono select-none animate-float-reverse hidden md:block">
+        <div
+          className={`absolute bottom-44 left-[18%] text-3xl font-mono select-none animate-float-reverse hidden md:block ${
+            isDark ? "text-emerald-400/25" : "text-emerald-700/25"
+          }`}
+        >
           λ = argmin(E)
-        </div>
-        <div className="absolute top-32 right-[10%] text-teal-700/25 text-3xl font-mono select-none animate-float-reverse hidden md:block">
-          {"{ ... }"}
-        </div>
-        <div className="absolute bottom-32 right-[12%] text-emerald-700/20 text-2xl font-mono select-none animate-float-slow hidden lg:block">
-          DAG(V, E)
-        </div>
-
-        {/* Side Achievement Badges */}
-        <div className="absolute top-36 left-8 hidden xl:flex items-center gap-3 p-3 rounded-2xl bg-white/90 border border-emerald-100 shadow-lg shadow-emerald-950/5 backdrop-blur-md animate-float-slow">
-          <div className="h-8 w-8 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-700">
-            <BookOpen className="h-4 w-4" />
-          </div>
-          <div>
-            <div className="text-xs font-bold text-slate-800">AI Learning Platform</div>
-            <div className="text-[10px] text-slate-500 font-medium">Adaptive Roadmaps</div>
-          </div>
-        </div>
-
-        <div className="absolute top-44 right-8 hidden xl:flex items-center gap-3 p-3 rounded-2xl bg-white/90 border border-teal-100 shadow-lg shadow-teal-950/5 backdrop-blur-md animate-float-reverse">
-          <div className="h-8 w-8 rounded-xl bg-teal-100 flex items-center justify-center text-teal-700">
-            <ShieldCheck className="h-4 w-4" />
-          </div>
-          <div>
-            <div className="text-xs font-bold text-slate-800">Skill Twin Engine</div>
-            <div className="text-[10px] text-slate-500 font-medium">Level 1–5 Verification</div>
-          </div>
         </div>
       </div>
 
-      {/* Top Header */}
-      <header className="relative z-10 w-full px-6 py-4 flex items-center justify-between border-b border-emerald-100/80 bg-white/80 backdrop-blur-md shadow-xs">
+      {/* Top Header Bar */}
+      <header
+        className={`relative z-10 w-full px-6 py-4 flex items-center justify-between border-b backdrop-blur-xl transition-colors ${
+          isDark
+            ? "border-slate-800/80 bg-[#0B132B]/60 text-white"
+            : "border-emerald-100/90 bg-white/85 text-slate-900 shadow-xs"
+        }`}
+      >
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-2xl bg-white border border-slate-200 flex items-center justify-center p-1 shadow-sm shadow-emerald-500/10">
+          <div
+            className={`h-10 w-10 rounded-2xl border flex items-center justify-center p-1 shadow-sm ${
+              isDark ? "bg-white/10 border-white/10" : "bg-white border-emerald-200"
+            }`}
+          >
             <PathFinderLogo size={32} variant="original" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-extrabold text-lg tracking-tight text-slate-900">
-                PathFinder
+              <span
+                className={`font-extrabold text-lg tracking-tight font-mono ${
+                  isDark ? "text-white" : "text-slate-900"
+                }`}
+              >
+                PATHFINDER
               </span>
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                PORTAL
+              <span
+                className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
+                  isDark
+                    ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                    : "bg-emerald-100 text-emerald-800 border-emerald-200"
+                }`}
+              >
+                HUB
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 font-medium">
-              Career Readiness & Learning Twin Engine
+            <p className={`text-[11px] font-medium ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+              Career Readiness & Skill Twin Engine
             </p>
           </div>
         </div>
 
-        <Badge variant={isLiveBackend ? "success" : "muted"} size="sm">
-          {isLiveBackend ? "● Live Backend" : "● Demo Mode"}
-        </Badge>
+        <div className="flex items-center gap-3">
+          {/* 🌓 Theme Toggle (Sun / Moon Switcher) */}
+          <button
+            onClick={handleToggleThemeLocal}
+            className={`p-2 rounded-2xl border transition-all cursor-pointer flex items-center gap-1.5 text-xs font-semibold ${
+              isDark
+                ? "border-slate-700 bg-slate-800/70 hover:bg-slate-800 text-slate-200 hover:text-white"
+                : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shadow-xs"
+            }`}
+            title={`Switch to ${isDark ? "Light" : "Dark"} Mode`}
+          >
+            {isDark ? (
+              <>
+                <Sun className="h-4 w-4 text-amber-400" />
+                <span className="hidden sm:inline text-slate-300 text-[11px]">Light Mode</span>
+              </>
+            ) : (
+              <>
+                <Moon className="h-4 w-4 text-emerald-600" />
+                <span className="hidden sm:inline text-slate-700 text-[11px]">Dark Mode</span>
+              </>
+            )}
+          </button>
+
+          <Badge variant={isLiveBackend ? "success" : "muted"} size="sm">
+            {isLiveBackend ? "● Live Backend" : "● Demo Mode"}
+          </Badge>
+        </div>
       </header>
 
-      {/* Main Content Area */}
-      <main className="relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 py-6 flex flex-col justify-center items-center">
+      {/* Main Split Layout Section */}
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         
-        {/* Title & Brand Icon */}
-        <div className="text-center max-w-xl mx-auto mb-5 space-y-1.5 flex flex-col items-center">
-          <div className="p-2 rounded-2xl bg-white border border-slate-200 shadow-sm mb-1 hover:scale-105 transition-all">
-            <PathFinderLogo size={42} variant="original" />
+        {/* LEFT COLUMN: HERO SHOWCASE (Inspiring Headline, Value Props, Visual Scene) */}
+        <div className="lg:col-span-5 flex flex-col justify-center space-y-6">
+          <div className="space-y-3">
+            <div
+              className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-mono font-bold tracking-wider uppercase ${
+                isDark
+                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+                  : "bg-emerald-100 border-emerald-200 text-emerald-800"
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Outcome-First Education</span>
+            </div>
+
+            {/* Main Headline */}
+            <h1
+              className={`text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.15] ${
+                isDark ? "text-white" : "text-slate-900"
+              }`}
+            >
+              Every skill,{" "}
+              <span
+                className={
+                  isDark
+                    ? "text-emerald-400 bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent"
+                    : "text-emerald-600 bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent"
+                }
+              >
+                explained.
+              </span>
+              <br />
+              Every route,{" "}
+              <span
+                className={
+                  isDark
+                    ? "text-teal-400 bg-gradient-to-r from-teal-400 to-sky-400 bg-clip-text text-transparent"
+                    : "text-teal-600 bg-gradient-to-r from-teal-600 to-sky-600 bg-clip-text text-transparent"
+                }
+              >
+                verified.
+              </span>
+            </h1>
+
+            <p className={`text-sm sm:text-base leading-relaxed max-w-lg ${isDark ? "text-slate-400" : "text-slate-600"}`}>
+              No generic video playlists. Dynamic prerequisite DAG graphs, live competency telemetry, and automated remediation for skill friction.
+            </p>
           </div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold shadow-xs">
-            <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
-            <span>Learning Twin & Mission Control</span>
+
+          {/* Key Value Proposition Checkmarks */}
+          <div className="space-y-3 pt-1">
+            <div className="flex items-start gap-3">
+              <div
+                className={`h-5 w-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 border ${
+                  isDark
+                    ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/40"
+                    : "bg-emerald-100 text-emerald-700 border-emerald-200"
+                }`}
+              >
+                <Check className="h-3.5 w-3.5" />
+              </div>
+              <span className={`text-xs sm:text-sm font-medium ${isDark ? "text-slate-300" : "text-slate-700"}`}>
+                Deterministic Skill Twin mapped to target job roles
+              </span>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <div
+                className={`h-5 w-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 border ${
+                  isDark
+                    ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/40"
+                    : "bg-emerald-100 text-emerald-700 border-emerald-200"
+                }`}
+              >
+                <Check className="h-3.5 w-3.5" />
+              </div>
+              <span className={`text-xs sm:text-sm font-medium ${isDark ? "text-slate-300" : "text-slate-700"}`}>
+                Dependency-aware prerequisite DAG roadmaps
+              </span>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <div
+                className={`h-5 w-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 border ${
+                  isDark
+                    ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/40"
+                    : "bg-emerald-100 text-emerald-700 border-emerald-200"
+                }`}
+              >
+                <Check className="h-3.5 w-3.5" />
+              </div>
+              <span className={`text-xs sm:text-sm font-medium ${isDark ? "text-slate-300" : "text-slate-700"}`}>
+                Cryptographic Career Passport for campus placements
+              </span>
+            </div>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Sign In to Your Learning Path
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500">
-            Configure your skill profile, choose your track, or sign in directly.
-          </p>
+
+          {/* Visual Roadmap Glow Scene / Streetlamp Pathway */}
+          <div className="relative pt-6 hidden sm:block">
+            <div
+              className={`h-36 w-full rounded-2xl border p-4 relative overflow-hidden flex items-center justify-around shadow-xl ${
+                isDark
+                  ? "bg-gradient-to-r from-slate-900/90 via-slate-800/80 to-slate-900/90 border-slate-800"
+                  : "bg-white/90 border-emerald-100 shadow-emerald-950/5"
+              }`}
+            >
+              {/* Lamp Post 1 */}
+              <div className="flex flex-col items-center relative">
+                <div className="h-3 w-3 rounded-full bg-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.9)] animate-pulse" />
+                <div className="w-24 h-24 bg-amber-400/15 rounded-full blur-xl absolute -top-4 pointer-events-none" />
+                <div className={`w-0.5 h-12 mt-1 ${isDark ? "bg-slate-600" : "bg-slate-300"}`} />
+                <span className={`text-[10px] font-mono mt-1 font-bold ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+                  Node 1: Core
+                </span>
+              </div>
+
+              {/* Connector Track */}
+              <div className="h-0.5 flex-1 bg-gradient-to-r from-amber-400/40 via-emerald-400/80 to-teal-400/40 mx-2 border-t border-dashed border-emerald-400/60" />
+
+              {/* Lamp Post 2 (Active Target) */}
+              <div className="flex flex-col items-center relative">
+                <div className="h-3 w-3 rounded-full bg-emerald-400 shadow-[0_0_20px_rgba(52,211,153,0.9)] animate-pulse" />
+                <div className="w-24 h-24 bg-emerald-400/20 rounded-full blur-xl absolute -top-4 pointer-events-none" />
+                <div className="w-0.5 h-12 bg-emerald-500 mt-1" />
+                <span className="text-[10px] font-mono text-emerald-500 mt-1 font-bold">
+                  Node 2: Active
+                </span>
+              </div>
+
+              {/* Connector Track */}
+              <div className="h-0.5 flex-1 bg-gradient-to-r from-emerald-400/40 to-sky-400/40 mx-2 border-t border-dashed border-sky-400/40" />
+
+              {/* Lamp Post 3 */}
+              <div className="flex flex-col items-center relative">
+                <div className="h-3 w-3 rounded-full bg-sky-400 shadow-[0_0_20px_rgba(56,189,248,0.9)]" />
+                <div className="w-24 h-24 bg-sky-400/15 rounded-full blur-xl absolute -top-4 pointer-events-none" />
+                <div className={`w-0.5 h-12 mt-1 ${isDark ? "bg-slate-600" : "bg-slate-300"}`} />
+                <span className={`text-[10px] font-mono mt-1 font-bold ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+                  Node 3: Ready
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Main Authentication Card */}
-        <div className="w-full bg-white/95 border border-emerald-100/90 rounded-3xl shadow-xl shadow-slate-200/60 backdrop-blur-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-          
-          {/* Navigation Tabs */}
-          <div className="grid grid-cols-2 border-b border-emerald-100 bg-emerald-50/40 p-1.5 gap-1.5 text-xs">
-            <button
-              onClick={() => setActiveTab("enrollment")}
-              className={`py-2.5 px-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                activeTab === "enrollment"
-                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/25 scale-[1.01]"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-white/80"
+        {/* RIGHT COLUMN: AUTHENTICATION & ENROLLMENT CARD */}
+        <div className="lg:col-span-7 w-full">
+          <div
+            className={`w-full rounded-3xl backdrop-blur-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 transition-colors ${
+              isDark
+                ? "bg-[#0E172E]/95 border border-slate-800/90 shadow-2xl shadow-black/80"
+                : "bg-white/95 border border-emerald-100/90 shadow-2xl shadow-slate-300/60"
+            }`}
+          >
+            {/* Card Header & Greeting */}
+            <div
+              className={`p-6 pb-4 border-b space-y-3.5 ${
+                isDark ? "border-slate-800/80 bg-slate-900/40" : "border-emerald-100 bg-emerald-50/40"
               }`}
             >
-              <Sliders className="h-4 w-4" />
-              <span>Enrollment</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab("signin")}
-              className={`py-2.5 px-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                activeTab === "signin"
-                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/25 scale-[1.01]"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-white/80"
-              }`}
-            >
-              <Lock className="h-4 w-4" />
-              <span>Direct Sign In</span>
-            </button>
-          </div>
-
-          {/* TAB 1: ENROLLMENT FORM */}
-          {activeTab === "enrollment" && (
-            <form onSubmit={handleCustomSubmit} className="p-5 sm:p-7 space-y-4 animate-in fade-in duration-150">
-              
-              {/* Question 1: Student Information with Quick Name Chips */}
-              <div className="p-4 rounded-2xl bg-emerald-50/30 border border-emerald-100/90 space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="h-6 w-6 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-[11px] font-bold">
-                      1
-                    </div>
-                    <span className="text-xs font-bold text-slate-800">Your Student Information</span>
-                  </div>
-                  
-                  {/* Quick Name Autofill */}
-                  <div className="hidden sm:flex items-center gap-1 text-[11px]">
-                    <span className="text-slate-400 font-medium mr-1">Quick select:</span>
-                    {teamAetosLearners.map((learner) => (
-                      <button
-                        type="button"
-                        key={learner.id}
-                        onClick={() => handleSelectQuickName(learner)}
-                        className={`px-2 py-0.5 rounded-lg font-bold transition-all cursor-pointer ${
-                          name === learner.name
-                            ? "bg-emerald-600 text-white shadow-xs"
-                            : "bg-white border border-slate-200 text-slate-600 hover:border-emerald-500 hover:text-emerald-700"
-                        }`}
-                      >
-                        {learner.name}
-                      </button>
-                    ))}
-                  </div>
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2
+                    className={`text-xl sm:text-2xl font-black tracking-tight ${
+                      isDark ? "text-white" : "text-slate-900"
+                    }`}
+                  >
+                    Welcome to PathFinder
+                  </h2>
+                  <p className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+                    Sign in to initialize your personalized learning roadmap.
+                  </p>
                 </div>
 
-                {/* Mobile Quick Names */}
-                <div className="flex sm:hidden flex-wrap items-center gap-1 text-[11px] pt-0.5">
-                  <span className="text-slate-400 font-medium text-[10px] w-full">Quick name select:</span>
-                  {teamAetosLearners.map((learner) => (
-                    <button
-                      type="button"
-                      key={learner.id}
-                      onClick={() => handleSelectQuickName(learner)}
-                      className={`px-2 py-0.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                        name === learner.name
-                          ? "bg-emerald-600 text-white shadow-xs"
-                          : "bg-white border border-slate-200 text-slate-600 hover:border-emerald-500"
+                <div
+                  className={`p-2 rounded-2xl border ${
+                    isDark ? "bg-slate-800/60 border-slate-700/60" : "bg-white border-emerald-200"
+                  }`}
+                >
+                  <PathFinderLogo size={32} variant="original" />
+                </div>
+              </div>
+
+              {/* 2 Main Student Sections: New Enrollment & I Have an Account */}
+              <div
+                className={`grid grid-cols-2 p-1.5 rounded-2xl border text-xs gap-1.5 ${
+                  isDark ? "bg-slate-950/80 border-slate-800" : "bg-slate-100/90 border-slate-200"
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("enrollment")}
+                  className={`py-2.5 px-3 rounded-xl font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    activeTab === "enrollment"
+                      ? isDark
+                        ? "bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20"
+                        : "bg-emerald-600 text-white shadow-md shadow-emerald-600/25"
+                      : isDark
+                      ? "text-slate-400 hover:text-white"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  <Sliders className="h-4 w-4" />
+                  <span>New Student Enrollment</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("signin")}
+                  className={`py-2.5 px-3 rounded-xl font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    activeTab === "signin"
+                      ? isDark
+                        ? "bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20"
+                        : "bg-emerald-600 text-white shadow-md shadow-emerald-600/25"
+                      : isDark
+                      ? "text-slate-400 hover:text-white"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  <User className="h-4 w-4" />
+                  <span>I Have an Account</span>
+                </button>
+              </div>
+            </div>
+
+            {/* TAB 1: ENROLLMENT PROFILE FORM */}
+            {activeTab === "enrollment" && (
+              <form onSubmit={handleCustomSubmit} className="p-5 sm:p-6 space-y-4 animate-in fade-in duration-150">
+                
+                {/* 1. Student Information */}
+                <div
+                  className={`p-4 rounded-2xl border space-y-3 ${
+                    isDark ? "bg-slate-950/40 border-slate-800" : "bg-emerald-50/30 border-emerald-100"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <div
+                      className={`h-6 w-6 rounded-lg flex items-center justify-center text-[11px] font-bold ${
+                        isDark ? "bg-emerald-500/20 text-emerald-400" : "bg-emerald-100 text-emerald-800"
                       }`}
                     >
-                      {learner.name}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-slate-600">Full Name</label>
-                    <div className="relative">
-                      <User className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
-                      <input
-                        type="text"
-                        required
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="e.g. ARUL .P"
-                        className="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-500"
-                      />
+                      1
                     </div>
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-slate-600">College / Institution</label>
-                    <div className="relative">
-                      <School className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
-                      <input
-                        type="text"
-                        required
-                        value={college}
-                        onChange={(e) => setCollege(e.target.value)}
-                        placeholder="e.g. Engineering College"
-                        className="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-500"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Question 2: Skill Level */}
-              <div className="p-4 rounded-2xl bg-teal-50/30 border border-teal-100/90 space-y-2.5">
-                <div className="flex items-center gap-2">
-                  <div className="h-6 w-6 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center text-[11px] font-bold">
-                    2
-                  </div>
-                  <span className="text-xs font-bold text-slate-800">Your Current Experience Level</span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  {skillLevelOptions.map((opt) => {
-                    const isSelected = skillLevel === opt.id;
-                    return (
-                      <div
-                        key={opt.id}
-                        onClick={() => setSkillLevel(opt.id as any)}
-                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between ${
-                          isSelected
-                            ? "border-teal-600 bg-white shadow-xs text-teal-950 font-bold"
-                            : "border-slate-200 bg-white/70 hover:border-teal-300 text-slate-700"
-                        }`}
-                      >
-                        <div>
-                          <div className="text-xs font-bold text-slate-900">{opt.title}</div>
-                          <div className="text-[10px] text-slate-500 font-medium">{opt.subtitle}</div>
-                        </div>
-                        {isSelected && <Check className="h-4 w-4 text-teal-600 shrink-0" />}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Question 3: Target Specialization Track (Expanded, Clean, No Clunky Icons) */}
-              <div className="p-4 rounded-2xl bg-indigo-50/20 border border-indigo-100/90 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="h-6 w-6 rounded-lg bg-indigo-100 text-indigo-800 flex items-center justify-center text-[11px] font-bold">
-                      3
-                    </div>
-                    <span className="text-xs font-bold text-slate-800">Target Specialization Track</span>
-                  </div>
-                  <span className="text-[10px] text-indigo-700 font-bold bg-indigo-100/70 px-2 py-0.5 rounded-full">
-                    {specializationTracks.length} Specializations
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {specializationTracks.map((track) => {
-                    const isSelected = targetCourse === track.id;
-                    return (
-                      <div
-                        key={track.id}
-                        onClick={() => setTargetCourse(track.id)}
-                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
-                          isSelected
-                            ? "border-indigo-600 bg-white shadow-xs text-indigo-950 font-bold"
-                            : "border-slate-200 bg-white/70 hover:border-indigo-300 text-slate-700"
-                        }`}
-                      >
-                        <div className="min-w-0">
-                          <div className="text-xs font-bold text-slate-900 truncate">
-                            {track.title}
-                          </div>
-                          <div className="text-[10px] text-slate-500 font-mono truncate mt-0.5">
-                            {track.skills}
-                          </div>
-                        </div>
-                        {isSelected && <Check className="h-4 w-4 text-indigo-600 shrink-0" />}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Question 4: Timeline & Weekly Commitment */}
-              <div className="p-4 rounded-2xl bg-amber-50/25 border border-amber-100/90 space-y-2.5">
-                <div className="flex items-center gap-2">
-                  <div className="h-6 w-6 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-[11px] font-bold">
-                    4
-                  </div>
-                  <span className="text-xs font-bold text-slate-800">Learning Goal & Weekly Study Time</span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  {goalOptions.map((g) => {
-                    const isSelected = learningGoal === g.title;
-                    const Icon = g.icon;
-                    return (
-                      <div
-                        key={g.title}
-                        onClick={() => {
-                          setLearningGoal(g.title);
-                          setWeeklyHours(g.hours);
-                        }}
-                        className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                          isSelected
-                            ? "border-amber-500 bg-white text-slate-900 font-bold shadow-xs"
-                            : "border-slate-200 bg-white/70 text-slate-700 hover:border-amber-300"
-                        }`}
-                      >
-                        <div className="flex items-center gap-1.5 text-xs font-bold">
-                          <Icon className="h-3.5 w-3.5 text-amber-600" />
-                          <span>{g.label}</span>
-                        </div>
-                        <div className="text-[10px] text-slate-500 mt-0.5">
-                          {g.weeks} Weeks • {g.hours}h / week
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div className="pt-1 flex items-center justify-between gap-4 text-xs font-medium text-slate-700">
-                  <span>Weekly Commitment</span>
-                  <div className="flex items-center gap-2.5">
-                    <input
-                      type="range"
-                      min={6}
-                      max={35}
-                      step={2}
-                      value={weeklyHours}
-                      onChange={(e) => setWeeklyHours(Number(e.target.value))}
-                      className="w-28 accent-emerald-600 cursor-pointer"
-                    />
-                    <span className="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-mono font-bold text-xs border border-emerald-200">
-                      {weeklyHours} hrs/wk
+                    <span className={`text-xs font-bold ${isDark ? "text-slate-200" : "text-slate-800"}`}>
+                      Student Information
                     </span>
                   </div>
-                </div>
-              </div>
 
-              {/* Question 5: UNSTOP-STYLE SKILLS TAG MANAGER */}
-              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="h-6 w-6 rounded-lg bg-emerald-500 text-white flex items-center justify-center text-[11px] font-bold">
-                      <Check className="h-3.5 w-3.5" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className={`text-[11px] font-bold ${isDark ? "text-slate-400" : "text-slate-600"}`}>
+                        Full Name
+                      </label>
+                      <div className="relative">
+                        <User className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                        <input
+                          type="text"
+                          required
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder="e.g. ARUL .P"
+                          className={`w-full pl-8 pr-3 py-2 rounded-xl text-xs focus:outline-none focus:ring-1 ${
+                            isDark
+                              ? "bg-slate-900/80 border border-slate-700/80 text-white placeholder-slate-500 focus:border-emerald-400 focus:ring-emerald-400"
+                              : "bg-white border border-slate-200 text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:ring-emerald-500"
+                          }`}
+                        />
+                      </div>
                     </div>
-                    <span className="text-xs font-bold text-slate-900">Skills</span>
+
+                    <div className="space-y-1">
+                      <label className={`text-[11px] font-bold ${isDark ? "text-slate-400" : "text-slate-600"}`}>
+                        College / Institution
+                      </label>
+                      <div className="relative">
+                        <School className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                        <input
+                          type="text"
+                          required
+                          value={college}
+                          onChange={(e) => setCollege(e.target.value)}
+                          placeholder="e.g. Engineering College"
+                          className={`w-full pl-8 pr-3 py-2 rounded-xl text-xs focus:outline-none focus:ring-1 ${
+                            isDark
+                              ? "bg-slate-900/80 border border-slate-700/80 text-white placeholder-slate-500 focus:border-emerald-400 focus:ring-emerald-400"
+                              : "bg-white border border-slate-200 text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:ring-emerald-500"
+                          }`}
+                        />
+                      </div>
+                    </div>
                   </div>
-                  <Lightbulb className="h-4 w-4 text-amber-500" />
                 </div>
 
-                {/* 1. Active Selected Skill Tags (Unstop style with X remove) */}
-                {selectedSkills.length > 0 && (
-                  <div className="flex flex-wrap gap-2 pt-1 pb-2 border-b border-dashed border-slate-200">
-                    {selectedSkills.map((skill) => (
-                      <span
-                        key={skill}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
+                {/* 2. Experience Level */}
+                <div
+                  className={`p-4 rounded-2xl border space-y-2.5 ${
+                    isDark ? "bg-slate-950/40 border-slate-800" : "bg-teal-50/30 border-teal-100"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <div
+                      className={`h-6 w-6 rounded-lg flex items-center justify-center text-[11px] font-bold ${
+                        isDark ? "bg-teal-500/20 text-teal-400" : "bg-teal-100 text-teal-800"
+                      }`}
+                    >
+                      2
+                    </div>
+                    <span className={`text-xs font-bold ${isDark ? "text-slate-200" : "text-slate-800"}`}>
+                      Experience Level
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {skillLevelOptions.map((opt) => {
+                      const isSelected = skillLevel === opt.id;
+                      return (
+                        <div
+                          key={opt.id}
+                          onClick={() => setSkillLevel(opt.id as any)}
+                          className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between ${
+                            isSelected
+                              ? isDark
+                                ? "border-emerald-400 bg-emerald-500/15 text-emerald-300 font-bold shadow-xs"
+                                : "border-emerald-600 bg-emerald-50 text-emerald-950 font-bold shadow-xs"
+                              : isDark
+                              ? "border-slate-800 bg-slate-900/50 text-slate-400 hover:border-slate-700"
+                              : "border-slate-200 bg-white/70 hover:border-teal-300 text-slate-700"
+                          }`}
+                        >
+                          <div>
+                            <div className={`text-xs font-bold ${isDark ? "text-white" : "text-slate-900"}`}>
+                              {opt.title}
+                            </div>
+                            <div className={`text-[10px] font-medium ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+                              {opt.subtitle}
+                            </div>
+                          </div>
+                          {isSelected && (
+                            <Check className={`h-4 w-4 shrink-0 ${isDark ? "text-emerald-400" : "text-emerald-600"}`} />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 3. Target Specialization Track */}
+                <div
+                  className={`p-4 rounded-2xl border space-y-2.5 ${
+                    isDark ? "bg-slate-950/40 border-slate-800" : "bg-indigo-50/20 border-indigo-100"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div
+                        className={`h-6 w-6 rounded-lg flex items-center justify-center text-[11px] font-bold ${
+                          isDark ? "bg-indigo-500/20 text-indigo-400" : "bg-indigo-100 text-indigo-800"
+                        }`}
                       >
-                        <span>{skill}</span>
+                        3
+                      </div>
+                      <span className={`text-xs font-bold ${isDark ? "text-slate-200" : "text-slate-800"}`}>
+                        Target Specialization Track
+                      </span>
+                    </div>
+                    <span
+                      className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${
+                        isDark ? "bg-indigo-500/20 text-indigo-300" : "bg-indigo-100 text-indigo-800"
+                      }`}
+                    >
+                      {specializationTracks.length} Tracks
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
+                    {specializationTracks.map((track) => {
+                      const isSelected = targetCourse === track.id;
+                      return (
+                        <div
+                          key={track.id}
+                          onClick={() => setTargetCourse(track.id)}
+                          className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                            isSelected
+                              ? isDark
+                                ? "border-emerald-400 bg-emerald-500/15 text-white font-bold"
+                                : "border-emerald-600 bg-emerald-50 text-emerald-950 font-bold shadow-xs"
+                              : isDark
+                              ? "border-slate-800 bg-slate-900/50 hover:border-slate-700 text-slate-300"
+                              : "border-slate-200 bg-white/70 hover:border-indigo-300 text-slate-700"
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <div
+                              className={`text-xs font-bold truncate ${
+                                isDark ? "text-white" : "text-slate-900"
+                              }`}
+                            >
+                              {track.title}
+                            </div>
+                            <div
+                              className={`text-[10px] font-mono truncate mt-0.5 ${
+                                isDark ? "text-slate-400" : "text-slate-500"
+                              }`}
+                            >
+                              {track.skills}
+                            </div>
+                          </div>
+                          {isSelected && (
+                            <Check className={`h-4 w-4 shrink-0 ${isDark ? "text-emerald-400" : "text-emerald-600"}`} />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 4. UNSTOP-STYLE SKILLS TAG MANAGER */}
+                <div
+                  className={`p-4 rounded-2xl border space-y-3 ${
+                    isDark ? "bg-slate-950/70 border-slate-800" : "bg-white border-slate-200 shadow-xs"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div
+                        className={`h-6 w-6 rounded-lg flex items-center justify-center text-[11px] font-bold ${
+                          isDark ? "bg-emerald-500/20 text-emerald-400" : "bg-emerald-500 text-white"
+                        }`}
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                      </div>
+                      <span className={`text-xs font-bold ${isDark ? "text-slate-100" : "text-slate-900"}`}>
+                        Skills
+                      </span>
+                    </div>
+                    <Lightbulb className="h-4 w-4 text-amber-400" />
+                  </div>
+
+                  {/* Active Selected Skill Tags */}
+                  {selectedSkills.length > 0 && (
+                    <div
+                      className={`flex flex-wrap gap-1.5 pb-2 border-b ${
+                        isDark ? "border-slate-800" : "border-dashed border-slate-200"
+                      }`}
+                    >
+                      {selectedSkills.map((skill) => (
+                        <span
+                          key={skill}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
+                            isDark
+                              ? "bg-sky-500/20 text-sky-300 border border-sky-500/40"
+                              : "bg-sky-100 text-sky-800 border border-sky-200"
+                          }`}
+                        >
+                          <span>{skill}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveSkill(skill)}
+                            className={`h-3.5 w-3.5 rounded-full flex items-center justify-center cursor-pointer transition-colors ${
+                              isDark ? "hover:bg-sky-500/30 text-sky-200" : "hover:bg-sky-200 text-sky-700"
+                            }`}
+                          >
+                            <X className="h-2.5 w-2.5" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Suggestions Section */}
+                  <div className="space-y-1.5">
+                    <div className={`text-[11px] font-semibold ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+                      Suggestions:
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1">
+                      {availableSuggestions.slice(0, 12).map((suggestion) => (
                         <button
                           type="button"
-                          onClick={() => handleRemoveSkill(skill)}
-                          className="h-4 w-4 rounded-full flex items-center justify-center hover:bg-sky-200 text-sky-700 transition-colors cursor-pointer"
-                          aria-label={`Remove ${skill}`}
+                          key={suggestion}
+                          onClick={() => handleAddSkill(suggestion)}
+                          className={`px-3 py-1 rounded-full border border-dashed text-[11px] transition-all cursor-pointer flex items-center gap-1 group ${
+                            isDark
+                              ? "border-slate-700 bg-slate-900/60 hover:bg-emerald-500/15 hover:border-emerald-400 text-slate-300 hover:text-emerald-300"
+                              : "border-slate-300 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-500 text-slate-600 hover:text-emerald-800"
+                          }`}
                         >
-                          <X className="h-3 w-3" />
+                          <span>{suggestion}</span>
+                          <Plus className="h-2.5 w-2.5 opacity-60 group-hover:opacity-100" />
                         </button>
-                      </span>
-                    ))}
+                      ))}
+                    </div>
                   </div>
-                )}
 
-                {/* 2. Suggestions Section (Dashed / Rounded Pills like Unstop) */}
-                <div className="space-y-1.5">
-                  <div className="text-[11px] font-semibold text-slate-500">
-                    Suggestions
-                  </div>
-                  <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1">
-                    {availableSuggestions.slice(0, 14).map((suggestion) => (
+                  {/* Skill Search Input */}
+                  <div className="space-y-1 pt-1">
+                    <label className={`text-[11px] font-bold ${isDark ? "text-slate-400" : "text-slate-600"}`}>
+                      Add Skill
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <div className="relative flex-1">
+                        <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                        <input
+                          type="text"
+                          value={skillInput}
+                          onChange={(e) => setSkillInput(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              handleAddSkill(skillInput);
+                            }
+                          }}
+                          placeholder="List your skills here (e.g. SQL, PyTorch, C++)"
+                          className={`w-full pl-8 pr-3 py-2 rounded-xl text-xs focus:outline-none focus:ring-1 ${
+                            isDark
+                              ? "bg-slate-900 border border-slate-700/80 text-white placeholder-slate-500 focus:border-emerald-400 focus:ring-emerald-400"
+                              : "bg-slate-50/60 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-600 focus:ring-emerald-500"
+                          }`}
+                        />
+                      </div>
                       <button
                         type="button"
-                        key={suggestion}
-                        onClick={() => handleAddSkill(suggestion)}
-                        className="px-3 py-1 rounded-full border border-dashed border-slate-300 hover:border-emerald-500 bg-slate-50/70 hover:bg-emerald-50 text-slate-600 hover:text-emerald-800 text-[11px] font-medium transition-all cursor-pointer flex items-center gap-1 group"
+                        onClick={() => handleAddSkill(skillInput)}
+                        disabled={!skillInput.trim()}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
+                          isDark
+                            ? "bg-emerald-500 hover:bg-emerald-400 disabled:opacity-30 text-slate-950"
+                            : "bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white"
+                        }`}
                       >
-                        <span>{suggestion}</span>
-                        <Plus className="h-3 w-3 text-slate-400 group-hover:text-emerald-600 transition-colors" />
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>Add</span>
                       </button>
-                    ))}
+                    </div>
                   </div>
                 </div>
 
-                {/* 3. Skill Type & Add Input Field */}
-                <div className="space-y-1 pt-1">
-                  <label className="text-[11px] font-bold text-slate-600">
-                    Skills
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <div className="relative flex-1">
-                      <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                {/* Submit CTA */}
+                <div className="pt-2">
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="md"
+                    className={`w-full text-xs font-bold gap-2 py-3 rounded-2xl shadow-lg ${
+                      isDark
+                        ? "bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-emerald-500/20"
+                        : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/25"
+                    }`}
+                  >
+                    <span>INITIALIZE LEARNING PATH</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              </form>
+            )}
+
+            {/* TAB 2: I HAVE AN ACCOUNT (CLEAN DIRECT STUDENT LOGIN) */}
+            {activeTab === "signin" && (
+              <div className="p-6 sm:p-7 space-y-4 animate-in fade-in duration-150">
+                <div className="space-y-1 pb-1">
+                  <h3 className={`text-sm font-bold ${isDark ? "text-white" : "text-slate-900"}`}>
+                    Sign In to Existing Student Profile
+                  </h3>
+                  <p className={`text-xs ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+                    Enter your student credentials to restore your Learning Twin & DAG Roadmap.
+                  </p>
+                </div>
+
+                {/* Email / Password Form */}
+                <form onSubmit={handleDirectSignIn} className="space-y-4">
+                  <div className="space-y-1">
+                    <label className={`text-[11px] font-mono uppercase font-bold ${isDark ? "text-slate-400" : "text-slate-600"}`}>
+                      Student Email Address
+                    </label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
                       <input
-                        type="text"
-                        value={skillInput}
-                        onChange={(e) => setSkillInput(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            e.preventDefault();
-                            handleAddSkill(skillInput);
-                          }
-                        }}
-                        placeholder="List your skills here, showcasing what you excel at (e.g. SQL, PyTorch, C++)"
-                        className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50/60 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-600 focus:ring-1 focus:ring-emerald-500"
+                        type="email"
+                        required
+                        value={signInEmail}
+                        onChange={(e) => setSignInEmail(e.target.value)}
+                        className={`w-full pl-8 pr-3 py-2 rounded-xl text-xs focus:outline-none focus:ring-1 ${
+                          isDark
+                            ? "bg-slate-900/80 border border-slate-700/80 text-white placeholder-slate-500 focus:border-emerald-400 focus:ring-emerald-400"
+                            : "bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-600 focus:ring-emerald-500"
+                        }`}
+                        placeholder="student@university.edu"
                       />
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleAddSkill(skillInput)}
-                      disabled={!skillInput.trim()}
-                      className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-1"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      <span>Add</span>
-                    </button>
                   </div>
-                </div>
-              </div>
 
-              {/* Submit CTA */}
-              <div className="pt-2">
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="md"
-                  className="w-full text-xs font-bold gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/25 py-2.5"
-                >
-                  <Sparkles className="h-4 w-4" />
-                  <span>Initialize Learning Path & Enter</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </div>
-            </form>
-          )}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between">
+                      <label className={`text-[11px] font-mono uppercase font-bold ${isDark ? "text-slate-400" : "text-slate-600"}`}>
+                        Password
+                      </label>
+                      <span className={`text-[10px] font-medium ${isDark ? "text-emerald-400" : "text-emerald-600"}`}>
+                        Demo pass: any
+                      </span>
+                    </div>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                      <input
+                        type="password"
+                        required
+                        value={signInPassword}
+                        onChange={(e) => setSignInPassword(e.target.value)}
+                        className={`w-full pl-8 pr-3 py-2 rounded-xl text-xs focus:outline-none focus:ring-1 ${
+                          isDark
+                            ? "bg-slate-900/80 border border-slate-700/80 text-white placeholder-slate-500 focus:border-emerald-400 focus:ring-emerald-400"
+                            : "bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-600 focus:ring-emerald-500"
+                        }`}
+                        placeholder="••••••••"
+                      />
+                    </div>
+                  </div>
 
-          {/* TAB 2: DIRECT EMAIL & PASSWORD SIGN IN */}
-          {activeTab === "signin" && (
-            <form onSubmit={handleDirectSignIn} className="p-6 sm:p-7 space-y-4 animate-in fade-in duration-150">
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700">
-                  Email Address
-                </label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-                  <input
-                    type="email"
-                    required
-                    value={signInEmail}
-                    onChange={(e) => setSignInEmail(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-600 focus:ring-1 focus:ring-emerald-500"
-                    placeholder="student@university.edu"
-                  />
-                </div>
+                  <div className="pt-1">
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      size="md"
+                      className={`w-full text-xs font-bold gap-2 py-2.5 rounded-2xl shadow-lg ${
+                        isDark
+                          ? "bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-emerald-500/20"
+                          : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/25"
+                      }`}
+                    >
+                      <span>SIGN IN & OPEN DASHBOARD</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </form>
               </div>
+            )}
 
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-700">
-                    Password
-                  </label>
-                  <span className="text-[11px] text-emerald-700 font-medium">Demo pass: any</span>
-                </div>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-                  <input
-                    type="password"
-                    required
-                    value={signInPassword}
-                    onChange={(e) => setSignInPassword(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-600 focus:ring-1 focus:ring-emerald-500"
-                    placeholder="••••••••"
-                  />
-                </div>
+            {/* Card Footer */}
+            <div
+              className={`p-3 border-t flex items-center justify-between text-[11px] px-6 font-medium ${
+                isDark ? "bg-slate-950 border-slate-800/80 text-slate-500" : "bg-slate-50 border-slate-100 text-slate-500"
+              }`}
+            >
+              <div className="flex items-center gap-1.5">
+                <CheckCircle2 className={`h-3.5 w-3.5 ${isDark ? "text-emerald-400" : "text-emerald-600"}`} />
+                <span>AI Career Readiness & Skill Twin Engine</span>
               </div>
-
-              <div className="pt-2">
-                <Button type="submit" variant="primary" size="md" className="w-full text-xs font-bold gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/25 py-2.5">
-                  <span>Sign In & Open Dashboard</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
+              <div className="font-mono text-slate-400 text-[10px]">
+                v2.7
               </div>
-            </form>
-          )}
-
-          {/* Footer Bar */}
-          <div className="p-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 px-6 font-medium">
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-              <span>AI Career Readiness & Skill Twin Engine</span>
-            </div>
-            <div className="font-mono text-slate-400 text-[10px]">
-              v2.5
             </div>
           </div>
         </div>
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 w-full px-6 py-3 border-t border-emerald-100/80 bg-white/70 backdrop-blur-md text-center text-[11px] text-slate-500 font-medium">
+      <footer
+        className={`relative z-10 w-full px-6 py-3 border-t backdrop-blur-md text-center text-[11px] font-medium ${
+          isDark
+            ? "border-slate-800/80 bg-[#0B132B]/80 text-slate-400"
+            : "border-emerald-100/80 bg-white/70 text-slate-500"
+        }`}
+      >
         <span>Team Aetos: ARUL .P, AKASH C, PRATHEESH S, Bhavvya yavanthika .V</span>
       </footer>
     </div>

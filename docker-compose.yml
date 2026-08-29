@@ -10,7 +10,7 @@ services:
     environment:
       - ENVIRONMENT=development
       - DATABASE_URL=sqlite:///./pathfinder.db
-      - AI_PROVIDER=mock
+      - AI_PROVIDER=gemini
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
     volumes:
       - ./backend:/app

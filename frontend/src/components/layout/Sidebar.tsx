@@ -292,81 +292,43 @@ export function Sidebar({
               <ChevronDown className={cn("h-3.5 w-3.5 text-foreground-muted transition-transform shrink-0", isUserMenuOpen && "rotate-180")} />
             </button>
 
-            {/* Persona Switcher Dropdown */}
+            {/* User Account Popover */}
             {isUserMenuOpen && (
-              <div className="absolute bottom-full left-0 right-0 mb-2 bg-background-card border border-border rounded-3xl shadow-2xl p-3 space-y-2 z-50 animate-in fade-in zoom-in-95 duration-150 backdrop-blur-xl">
-                <div className="px-2 pb-2 border-b border-border flex items-center justify-between">
+              <div className="absolute bottom-full left-0 right-0 mb-2 bg-background-card border border-border rounded-3xl shadow-2xl p-3 space-y-2.5 z-50 animate-in fade-in zoom-in-95 duration-150 backdrop-blur-xl">
+                <div className="px-2 pb-1.5 border-b border-border flex items-center justify-between">
                   <div>
-                    <div className="text-xs font-bold text-foreground">Team Aetos Profiles</div>
-                    <div className="text-[10px] text-foreground-subtle">1-Click Instant Persona Switch</div>
+                    <div className="text-xs font-bold text-foreground">Student Account</div>
+                    <div className="text-[10px] text-foreground-subtle font-mono">Skill Twin Active</div>
+                  </div>
+                  <Badge variant={isLiveBackend ? "success" : "muted"} size="sm">
+                    {isLiveBackend ? "Live" : "Demo"}
+                  </Badge>
+                </div>
+
+                {/* Active Student Info */}
+                <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-1">
+                  <div className="text-xs font-bold text-foreground leading-tight">
+                    {activeLearner.name}
+                  </div>
+                  <div className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium truncate">
+                    {activeLearner.targetRole}
+                  </div>
+                  <div className="text-[10px] text-foreground-subtle font-mono">
+                    {activeLearner.college}
                   </div>
                 </div>
 
-                <div className="space-y-1 max-h-56 overflow-y-auto">
-                  {teamAetosLearners.map((learner) => {
-                    const isSelected = learner.id === activeLearner.id;
-                    return (
-                      <button
-                        key={learner.id}
-                        onClick={() => {
-                          onSelectLearner(learner);
-                          setIsUserMenuOpen(false);
-                        }}
-                        className={cn(
-                          "w-full text-left p-2 rounded-2xl text-xs flex items-center justify-between transition-all cursor-pointer",
-                          isSelected
-                            ? "bg-emerald-500/15 text-emerald-700 dark:bg-white dark:text-black font-bold shadow-xs border border-emerald-500/30 dark:border-white"
-                            : "hover:bg-background-subtle text-foreground-muted hover:text-foreground"
-                        )}
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <div className={cn(
-                            "h-5 w-5 rounded-lg flex items-center justify-center font-bold text-[10px] shrink-0",
-                            isSelected
-                              ? "bg-emerald-600 text-white dark:bg-black dark:text-white"
-                              : "bg-foreground/10 text-foreground"
-                          )}>
-                            {learner.name.charAt(0)}
-                          </div>
-                          <div className="truncate">
-                            <div className="font-semibold truncate leading-tight">
-                              {learner.name}
-                            </div>
-                            <div className="text-[9px] opacity-75 truncate">
-                              {learner.targetRole}
-                            </div>
-                          </div>
-                        </div>
-                        {isSelected && <Check className="h-3.5 w-3.5 shrink-0" />}
-                      </button>
-                    );
-                  })}
-                </div>
-
                 <div className="pt-2 border-t border-border space-y-1">
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => {
-                      setIsUserMenuOpen(false);
-                      onOpenAuth();
-                    }}
-                    className="w-full text-xs gap-1.5 rounded-xl"
-                  >
-                    <LogIn className="h-3.5 w-3.5" />
-                    <span>Open Auth & Custom Profile</span>
-                  </Button>
-
                   {onSignOut && (
                     <button
                       onClick={() => {
                         setIsUserMenuOpen(false);
                         onSignOut();
                       }}
-                      className="w-full py-1.5 px-3 rounded-xl border border-border hover:border-rose-500/30 hover:bg-rose-500/10 text-foreground-muted hover:text-rose-500 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                      className="w-full py-2 px-3 rounded-xl border border-rose-500/20 hover:border-rose-500/40 bg-rose-500/5 hover:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                     >
                       <User className="h-3.5 w-3.5" />
-                      <span>Switch Student / Portal Gate</span>
+                      <span>Sign Out</span>
                     </button>
                   )}
                 </div>

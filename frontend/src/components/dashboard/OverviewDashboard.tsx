@@ -105,16 +105,6 @@ export function OverviewDashboard({
               <Badge variant="success" size="sm" className="bg-white/20 text-white border-white/30 backdrop-blur-md">
                 {learner.college}
               </Badge>
-              {onOpenAuth && (
-                <button
-                  onClick={onOpenAuth}
-                  className="text-xs px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold border border-white/25 transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-xs hover:scale-105"
-                  title="Switch student profile or sign in"
-                >
-                  <LogIn className="h-3.5 w-3.5" />
-                  <span>Switch Persona</span>
-                </button>
-              )}
             </div>
             
             <p className="text-emerald-100 text-sm sm:text-base font-medium flex items-center gap-2">

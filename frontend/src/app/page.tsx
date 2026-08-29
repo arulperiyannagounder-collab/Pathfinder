@@ -502,6 +502,8 @@ export default function Home() {
         onLoginLearner={(learner) => handleSelectLearner(learner, true)}
         onRegisterCustom={(data) => handleRegisterCustomEnhanced(data)}
         isLiveBackend={isLiveBackend}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
     );
   }
