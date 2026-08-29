@@ -74,7 +74,7 @@ export function SkillPassportCard({
         target_level: (g as any).required_proficiency ? Math.ceil((g as any).required_proficiency / 20) : (g as any).targetLevel,
       })),
       verified_evidence: [
-        { type: "github_repo", url: "https://github.com/aetos-kce/edge-ai-lab", score: 90 },
+        { type: "github_repo", url: "https://github.com/pathfinder-ai/edge-ai-lab", score: 90 },
         { type: "live_demo", url: "https://huggingface.co/spaces/kce/yolov8-svd", score: 95 },
         { type: "quiz_benchmark", score: 92 },
       ]

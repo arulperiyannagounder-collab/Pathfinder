@@ -278,7 +278,7 @@ class AssistantChatResponse(BaseModel):
     suggested_actions: List[Dict[str, str]] = []
 
 # ==========================================
-# AUTH & TEAM AETOS USER SCHEMAS
+# AUTH & USER PROFILE SCHEMAS
 # ==========================================
 
 class LoginRequest(BaseModel):

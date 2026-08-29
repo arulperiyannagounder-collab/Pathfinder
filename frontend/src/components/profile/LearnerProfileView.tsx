@@ -331,7 +331,7 @@ export function LearnerProfileView({
                   title: "Singular Value Decomposition (SVD) Image Compression Lab",
                   type: "GitHub Repository",
                   icon: Github,
-                  url: "https://github.com/aetos-kce/edge-ai-lab",
+                  url: "https://github.com/pathfinder-ai/edge-ai-lab",
                   score: "90% Verified",
                   date: "August 2026",
                   status: "Mastered"

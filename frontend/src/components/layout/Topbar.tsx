@@ -128,7 +128,7 @@ export function Topbar({
         {/* User Pill / Login Switcher */}
         <div
           onClick={onOpenAuth || onOpenOnboarding}
-          title="Click to switch Team Aetos learner or log in"
+          title="Click to switch learner profile or log in"
           className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-background-card border border-border hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all cursor-pointer select-none"
         >
           <div className="h-6 w-6 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-xs font-bold font-mono">

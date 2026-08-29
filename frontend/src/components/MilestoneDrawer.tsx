@@ -44,7 +44,7 @@ export function MilestoneDrawer({
   const [submittingCriterionIdx, setSubmittingCriterionIdx] = useState<number | null>(null);
 
   // Multi-modal evidence inputs
-  const [githubUrl, setGithubUrl] = useState<string>("https://github.com/aetos-kce/edge-ai-lab");
+  const [githubUrl, setGithubUrl] = useState<string>("https://github.com/pathfinder-ai/edge-ai-lab");
   const [demoUrl, setDemoUrl] = useState<string>("https://huggingface.co/spaces/kce/yolov8-svd");
   const [quizScore, setQuizScore] = useState<number>(92);
   const [evidenceSubmittedSuccess, setEvidenceSubmittedSuccess] = useState<boolean>(false);

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   BookOpen,
   Zap,
@@ -21,7 +22,8 @@ import {
   Search,
   Lightbulb,
   Sun,
-  Moon
+  Moon,
+  Compass
 } from "lucide-react";
 import { Button } from "./ui/Button";
 import { Badge } from "./ui/Badge";
@@ -46,6 +48,7 @@ interface StudyAuthPortalProps {
   isLiveBackend?: boolean;
   theme?: "light" | "dark";
   onToggleTheme?: () => void;
+  onOpenCinematicIntro?: () => void;
 }
 
 export function StudyAuthPortal({
@@ -54,20 +57,25 @@ export function StudyAuthPortal({
   isLiveBackend = false,
   theme: externalTheme,
   onToggleTheme: externalToggleTheme,
+  onOpenCinematicIntro,
 }: StudyAuthPortalProps) {
   const [internalTheme, setInternalTheme] = useState<"light" | "dark">("dark");
   const isDark = (externalTheme || internalTheme) === "dark";
+
+  // Post-Login Page Flip Overlay State
+  const [isPageFlipping, setIsPageFlipping] = useState<boolean>(false);
+  const [flipStep, setFlipStep] = useState<"flipping" | "flash" | "done">("flipping");
 
   // Tabs: "enrollment" | "signin"
   const [activeTab, setActiveTab] = useState<"enrollment" | "signin">("enrollment");
 
   // Sign In Form State
-  const [signInEmail, setSignInEmail] = useState<string>("arul.p@university.edu");
+  const [signInEmail, setSignInEmail] = useState<string>("alex.m@university.edu");
   const [signInPassword, setSignInPassword] = useState<string>("••••••••");
 
   // Custom Intake / Registration State
-  const [name, setName] = useState<string>("ARUL .P");
-  const [email, setEmail] = useState<string>("arul.p@university.edu");
+  const [name, setName] = useState<string>("Alex Morgan");
+  const [email, setEmail] = useState<string>("alex.m@university.edu");
   const [college, setCollege] = useState<string>("Engineering College");
   const [skillLevel, setSkillLevel] = useState<"Beginner" | "Intermediate" | "Advanced">("Intermediate");
   const [targetCourse, setTargetCourse] = useState<string>("Computer Vision & Edge AI");
@@ -264,10 +272,10 @@ export function StudyAuthPortal({
 
   const handleCustomSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const finalName = name.trim() || "Student Learner";
+    const finalName = name.trim() || "Alex Morgan";
     const selectedGoalObj = goalOptions.find((g) => g.title === learningGoal) || goalOptions[0];
 
-    onRegisterCustom({
+    const regData: CustomRegistrationData = {
       name: finalName,
       email: email || `${finalName.toLowerCase().replace(/\s+/g, ".")}@university.edu`,
       college: college || "Engineering College",
@@ -277,7 +285,18 @@ export function StudyAuthPortal({
       weeklyHours,
       timelineWeeks: selectedGoalObj.weeks,
       priorSkills: selectedSkills,
-    });
+    };
+
+    setIsPageFlipping(true);
+    setFlipStep("flipping");
+
+    setTimeout(() => {
+      setFlipStep("flash");
+      setTimeout(() => {
+        setIsPageFlipping(false);
+        onRegisterCustom(regData);
+      }, 400);
+    }, 1100);
   };
 
   const handleDirectSignIn = (e: React.FormEvent) => {
@@ -286,7 +305,16 @@ export function StudyAuthPortal({
       l.name.toLowerCase().includes(signInEmail.split("@")[0].split(".")[0])
     ) || teamAetosLearners[0];
 
-    onLoginLearner(matched);
+    setIsPageFlipping(true);
+    setFlipStep("flipping");
+
+    setTimeout(() => {
+      setFlipStep("flash");
+      setTimeout(() => {
+        setIsPageFlipping(false);
+        onLoginLearner(matched);
+      }, 400);
+    }, 1100);
   };
 
   return (
@@ -392,6 +420,22 @@ export function StudyAuthPortal({
         </div>
 
         <div className="flex items-center gap-3">
+          {/* 📖 Replay 3D Tome Intro Button */}
+          {onOpenCinematicIntro && (
+            <button
+              onClick={onOpenCinematicIntro}
+              className={`px-3 py-1.5 rounded-2xl border transition-all cursor-pointer flex items-center gap-1.5 text-xs font-semibold ${
+                isDark
+                  ? "border-emerald-500/40 bg-emerald-950/50 hover:bg-emerald-900/60 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.2)]"
+                  : "border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
+              }`}
+              title="Experience 3D Cinematic Book Opening"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-amber-400 animate-pulse" />
+              <span className="hidden sm:inline">3D Tome Intro</span>
+            </button>
+          )}
+
           {/* 🌓 Theme Toggle (Sun / Moon Switcher) */}
           <button
             onClick={handleToggleThemeLocal}
@@ -683,7 +727,7 @@ export function StudyAuthPortal({
                           required
                           value={name}
                           onChange={(e) => setName(e.target.value)}
-                          placeholder="e.g. ARUL .P"
+                          placeholder="e.g. Alex Morgan"
                           className={`w-full pl-8 pr-3 py-2 rounded-xl text-xs focus:outline-none focus:ring-1 ${
                             isDark
                               ? "bg-slate-900/80 border border-slate-700/80 text-white placeholder-slate-500 focus:border-emerald-400 focus:ring-emerald-400"
@@ -1084,8 +1128,130 @@ export function StudyAuthPortal({
             : "border-emerald-100/80 bg-white/70 text-slate-500"
         }`}
       >
-        <span>Team Aetos: ARUL .P, AKASH C, PRATHEESH S, Bhavvya yavanthika .V</span>
+        <span>PathFinder AI — Adaptive Career & Learning Navigation System</span>
       </footer>
+
+      {/* 📖 3D CHAPTER II PAGE FLIP SEQUENCE (Post-Login Transition) */}
+      <AnimatePresence>
+        {isPageFlipping && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#030805] text-white [perspective:2200px]">
+            {/* Atmospheric background */}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#020504] via-emerald-950/20 to-[#020504]" />
+
+            {/* Turning Book Page Spread */}
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 1.8, opacity: 0 }}
+              className="relative w-[340px] sm:w-[420px] md:w-[780px] h-[500px] sm:h-[560px] rounded-2xl bg-gradient-to-br from-[#0c3824] via-[#062417] to-[#02140d] border-2 border-emerald-700/60 shadow-[0_30px_70px_rgba(0,0,0,0.9)] flex items-stretch [transform-style:preserve-3d]"
+            >
+              {/* Left Page (Folio 01: Initialized) */}
+              <div className="hidden md:flex flex-1 rounded-l-xl bg-[#FAF9F5] border-r border-slate-300 p-7 flex-col justify-between text-left text-slate-900 shadow-inner">
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-800">
+                      Chapter I • Intake Verified
+                    </span>
+                  </div>
+                  <h3 className="text-xl font-black font-mono">
+                    Profile Synthesized
+                  </h3>
+                  <p className="text-xs text-slate-600">
+                    Student baseline, prerequisites, and learning velocity benchmarked.
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium">
+                  ✓ Dynamic DAG Learning Graph Generating...
+                </div>
+                <div className="text-[10px] font-mono text-slate-400">
+                  PATHFINDER ENGINE • FOLIO 01
+                </div>
+              </div>
+
+              {/* Turning 3D Page (Flips from Right to Left) */}
+              <motion.div
+                initial={{ rotateY: 0 }}
+                animate={{ rotateY: -180 }}
+                transition={{ duration: 1.1, ease: [0.25, 1, 0.5, 1] }}
+                style={{ transformOrigin: "left center", transformStyle: "preserve-3d" }}
+                className="absolute inset-y-0 right-0 w-1/2 hidden md:block rounded-r-xl shadow-2xl z-30 pointer-events-none"
+              >
+                {/* Front of Turning Page */}
+                <div
+                  style={{ backfaceVisibility: "hidden", transformStyle: "preserve-3d" }}
+                  className="absolute inset-0 rounded-r-xl bg-[#F8FAFC] border border-slate-300 p-6 flex flex-col justify-between shadow-xl text-left text-slate-800"
+                >
+                  <div className="space-y-2">
+                    <span className="text-[10px] font-mono uppercase text-emerald-700 font-bold">
+                      INITIALIZING ROADMAP...
+                    </span>
+                    <h4 className="text-base font-bold font-mono">
+                      Generating Milestone DAG
+                    </h4>
+                  </div>
+                  <div className="h-2 w-full bg-emerald-200 rounded-full overflow-hidden">
+                    <div className="h-full bg-emerald-600 animate-pulse w-3/4" />
+                  </div>
+                </div>
+
+                {/* Back of Turning Page */}
+                <div
+                  style={{ transform: "rotateY(180deg)", backfaceVisibility: "hidden" }}
+                  className="absolute inset-0 rounded-l-xl bg-[#FAF9F5] border border-slate-300 p-6 flex flex-col justify-between shadow-xl text-left text-slate-800"
+                >
+                  <div className="space-y-2">
+                    <span className="text-[10px] font-mono uppercase text-emerald-700 font-bold">
+                      TOPOLOGY LOADED
+                    </span>
+                    <h4 className="text-base font-bold font-mono text-slate-900">
+                      Chapter II • Active Track
+                    </h4>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Right Page (Folio 02: Chapter II - Destination Workspace) */}
+              <div className="flex-1 rounded-r-xl md:rounded-l-none rounded-l-xl bg-[#FAF9F5] p-7 flex flex-col justify-between text-center text-slate-900 shadow-inner">
+                <div className="space-y-3 pt-2">
+                  <div className="inline-flex p-3 rounded-2xl bg-emerald-50 border border-emerald-200 shadow-sm mx-auto">
+                    <PathFinderLogo size={42} variant="emerald" />
+                  </div>
+                  <h3 className="text-xl font-black font-mono">
+                    Chapter II • The Journey Begins
+                  </h3>
+                  <p className="text-xs text-emerald-700 font-semibold italic">
+                    Find Your Path. Build Your Future.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-emerald-600 text-white space-y-1.5 shadow-lg shadow-emerald-600/30">
+                  <div className="flex items-center justify-center gap-2 text-xs font-bold">
+                    <span className="h-2 w-2 rounded-full bg-white animate-ping" />
+                    <span>Entering Live PathFinder Workspace...</span>
+                  </div>
+                </div>
+
+                <div className="text-[10px] font-mono text-slate-400">
+                  CAMPUS EDITION • AI ROADMAP ENGINE
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Radiant Flash Transition Warp */}
+            {flipStep === "flash" && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.5 }}
+                animate={{ opacity: 1, scale: 2.5 }}
+                transition={{ duration: 0.35, ease: "easeOut" }}
+                className="fixed inset-0 z-50 pointer-events-none bg-gradient-to-r from-white via-emerald-100 to-white flex items-center justify-center"
+              >
+                <div className="w-96 h-96 rounded-full bg-emerald-400/40 blur-[130px]" />
+              </motion.div>
+            )}
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

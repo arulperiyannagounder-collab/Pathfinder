@@ -171,13 +171,13 @@ def seed_default_demo_user(db: Session):
     print("[SEED] Seeded default demo user (Alex Chen -> CV Engineer).")
 
 def seed_team_aetos(db: Session):
-    """Creates the 4 core Team Aetos profiles with pre-populated skill twins & roadmaps."""
+    """Creates the 4 core sample student profiles with pre-populated skill twins & roadmaps."""
     team_members = [
         {
             "id": "user_arul",
-            "email": "arul@aetos.edu",
+            "email": "arul@pathfinder.edu",
             "full_name": "ARUL .P",
-            "role_title": "Team Lead & Vision AI",
+            "role_title": "Vision AI & Edge Computing",
             "target_role_id": "role_cv_engineer",
             "avatar_initials": "AP",
             "theme_preference": "light",
@@ -193,7 +193,7 @@ def seed_team_aetos(db: Session):
         },
         {
             "id": "user_akash",
-            "email": "akash@aetos.edu",
+            "email": "akash@pathfinder.edu",
             "full_name": "AKASH C",
             "role_title": "ML Systems Specialist",
             "target_role_id": "role_ml_engineer",
@@ -211,7 +211,7 @@ def seed_team_aetos(db: Session):
         },
         {
             "id": "user_pratheesh",
-            "email": "pratheesh@aetos.edu",
+            "email": "pratheesh@pathfinder.edu",
             "full_name": "PRATHEESH S",
             "role_title": "GenAI & LLM Architect",
             "target_role_id": "role_ai_engineer",
@@ -228,7 +228,7 @@ def seed_team_aetos(db: Session):
         },
         {
             "id": "user_bhavvya",
-            "email": "bhavvya@aetos.edu",
+            "email": "bhavvya@pathfinder.edu",
             "full_name": "Bhavvya yavanthika .V",
             "role_title": "Data Science & Analytics Lead",
             "target_role_id": "role_data_scientist",
@@ -264,7 +264,7 @@ def seed_team_aetos(db: Session):
             profile = LearnerProfile(
                 id=f"prof_{member['id']}",
                 user_id=member["id"],
-                background_text=f"{member['full_name']} — {member['role_title']} at Team Aetos.",
+                background_text=f"{member['full_name']} — {member['role_title']}.",
                 current_education_or_role="Computer Science Undergraduate",
                 target_role_id=member["target_role_id"],
                 weekly_study_hours=member["weekly_hours"],
@@ -285,7 +285,7 @@ def seed_team_aetos(db: Session):
                 db.add(us)
     
     db.commit()
-    print(f"[SEED] Seeded {len(team_members)} Team Aetos members.")
+    print(f"[SEED] Seeded {len(team_members)} student members.")
 
 def init_db():
     print("[SEED] Initializing database schema...")

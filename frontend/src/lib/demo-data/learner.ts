@@ -32,8 +32,8 @@ export interface LearnerProfile {
 
 export const teamAetosLearners: LearnerProfile[] = [
   {
-    id: "learner_arul_01",
-    name: "ARUL .P",
+    id: "learner_alex_01",
+    name: "Alex Morgan",
     college: "CS Dept",
     currentRoleOrEducation: "3rd Year Computer Science & Engineering",
     targetRole: "Computer Vision & Edge AI Engineer",
@@ -61,8 +61,8 @@ export const teamAetosLearners: LearnerProfile[] = [
     currentMilestoneId: "node_la",
   },
   {
-    id: "learner_akash_02",
-    name: "AKASH C",
+    id: "learner_david_02",
+    name: "David Vance",
     college: "CS Dept",
     currentRoleOrEducation: "3rd Year Computer Science & Engineering",
     targetRole: "Full Stack AI & ML Systems Engineer",
@@ -89,8 +89,8 @@ export const teamAetosLearners: LearnerProfile[] = [
     currentMilestoneId: "node_fastapi",
   },
   {
-    id: "learner_pratheesh_03",
-    name: "PRATHEESH S",
+    id: "learner_marcus_03",
+    name: "Marcus Reed",
     college: "CS Dept",
     currentRoleOrEducation: "3rd Year Computer Science & Engineering",
     targetRole: "Embedded AI & Robotics Engineer",
@@ -117,8 +117,8 @@ export const teamAetosLearners: LearnerProfile[] = [
     currentMilestoneId: "node_cpp",
   },
   {
-    id: "learner_bhavvya_04",
-    name: "Bhavvya yavanthika .V",
+    id: "learner_elena_04",
+    name: "Elena Rostova",
     college: "CS Dept",
     currentRoleOrEducation: "3rd Year Computer Science & Engineering",
     targetRole: "Data Intelligence & MLOps Engineer",
@@ -147,4 +147,3 @@ export const teamAetosLearners: LearnerProfile[] = [
 ];
 
 export const demoLearner: LearnerProfile = teamAetosLearners[0];
-

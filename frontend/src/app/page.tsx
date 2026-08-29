@@ -57,6 +57,7 @@ import { demoSkills } from "@/lib/demo-data/skills";
 import { demoActivities, demoWeeklyGoals } from "@/lib/demo-data/activity";
 import { demoRoles } from "@/lib/demo-data/roles";
 import { StudyAuthPortal, CustomRegistrationData } from "@/components/StudyAuthPortal";
+import CinematicBookIntro from "@/components/CinematicBookIntro";
 import {
   LearningPathGraph,
   GapAnalysisResponse,
@@ -78,6 +79,7 @@ import {
 
 export default function Home() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [showCinematicIntro, setShowCinematicIntro] = useState<boolean>(true);
   const [activeView, setActiveView] = useState<string>("overview");
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
   const [isSimulatorOpen, setIsSimulatorOpen] = useState<boolean>(false);
@@ -185,7 +187,38 @@ export default function Home() {
     }
   }, []);
 
-  // Handle Team Aetos Learner Switch / Login
+  // 🔐 Session Persistence: Restore authenticated session on page refresh
+  useEffect(() => {
+    try {
+      const savedAuth = localStorage.getItem("pathfinder-authenticated");
+      if (savedAuth === "true") {
+        setIsAuthenticated(true);
+        setShowCinematicIntro(false);
+
+        const savedLearnerStr = localStorage.getItem("pathfinder-active-learner");
+        if (savedLearnerStr) {
+          const parsed = JSON.parse(savedLearnerStr);
+          if (parsed && parsed.id) {
+            setActiveLearner(parsed);
+            setUserId(parsed.id);
+            setLearnerName(parsed.name);
+            setTargetRoleId(parsed.targetRoleId);
+            setTargetRoleName(parsed.targetRole);
+            setWeeklyHours(parsed.weeklyAvailabilityHours || 14);
+            setDeadlineMonths(Math.round(parsed.timelineMonths || 3));
+            setDeadlineWeeks(parsed.timelineWeeks || 10);
+            setRoadmap(getFallbackRoadmapGraph(parsed.targetRole));
+            setGapAnalysis(getFallbackGapAnalysis(parsed.id, parsed.targetRole));
+            refreshIntelligenceData(parsed.id);
+          }
+        }
+      }
+    } catch (err) {
+      console.error("Session restore error:", err);
+    }
+  }, [refreshIntelligenceData]);
+
+  // Handle Student Learner Switch / Login
   const handleSelectLearner = async (learner: LearnerProfile, shouldAuthenticate = false) => {
     setActiveLearner(learner);
     setUserId(learner.id);
@@ -208,10 +241,29 @@ export default function Home() {
 
     if (shouldAuthenticate) {
       setIsAuthenticated(true);
+      setShowCinematicIntro(false);
+      try {
+        localStorage.setItem("pathfinder-authenticated", "true");
+        localStorage.setItem("pathfinder-active-learner", JSON.stringify(learner));
+      } catch (e) {}
       showToast(`Welcome back, ${learner.name}! Launching ${learner.targetRole} DAG.`);
     } else {
+      try {
+        localStorage.setItem("pathfinder-active-learner", JSON.stringify(learner));
+      } catch (e) {}
       showToast(`Switched active learner to ${learner.name} (${learner.college})`);
     }
+  };
+
+  // Sign Out Handler (Explicitly clears persistent auth session)
+  const handleSignOut = () => {
+    try {
+      localStorage.removeItem("pathfinder-authenticated");
+      localStorage.removeItem("pathfinder-active-learner");
+    } catch (e) {}
+    setIsAuthenticated(false);
+    setShowCinematicIntro(true);
+    showToast("Signed out successfully. Return anytime!", "info");
   };
 
   // Enhanced Custom student registration with Course Details & Skill Level
@@ -495,6 +547,16 @@ export default function Home() {
     }
   };
 
+  // 🎬 Cinematic Book Opening Experience Gatekeeper
+  if (showCinematicIntro && !isAuthenticated) {
+    return (
+      <CinematicBookIntro
+        onComplete={() => setShowCinematicIntro(false)}
+        onLoginDemo={() => handleSelectLearner(defaultLearner, true)}
+      />
+    );
+  }
+
   // 🚪 Full Auth Portal Gatekeeper: When user is not authenticated, show StudyAuthPortal first!
   if (!isAuthenticated) {
     return (
@@ -504,6 +566,7 @@ export default function Home() {
         isLiveBackend={isLiveBackend}
         theme={theme}
         onToggleTheme={toggleTheme}
+        onOpenCinematicIntro={() => setShowCinematicIntro(true)}
       />
     );
   }
@@ -522,7 +585,7 @@ export default function Home() {
         onOpenWhatIf={() => setIsSimulatorOpen(true)}
         onOpenAssistant={() => setIsAssistantOpen(true)}
         onOpenAuth={() => setIsAuthOpen(true)}
-        onSignOut={() => setIsAuthenticated(false)}
+        onSignOut={handleSignOut}
         isLiveBackend={isLiveBackend}
         theme={theme}
         onToggleTheme={toggleTheme}

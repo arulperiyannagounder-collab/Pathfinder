@@ -19,12 +19,16 @@ router = APIRouter(prefix="/api/auth", tags=["User Authentication & Team Profile
 @router.post("/login", response_model=AuthResponse)
 def login(req: LoginRequest, db: Session = Depends(get_db)):
     email_clean = req.email.strip().lower()
+    prefix = email_clean.split('@')[0].split('.')[0]
     user = db.query(User).filter(User.email.ilike(email_clean)).first()
     
-    # If user not found, try matching by id or name substring
+    # If user not found, try matching by id, prefix or name substring
     if not user:
         user = db.query(User).filter(
-            (User.id == req.email) | (User.full_name.ilike(f"%{req.email}%"))
+            (User.id == req.email) |
+            (User.id == f"user_{prefix}") |
+            (User.full_name.ilike(f"%{prefix}%")) |
+            (User.full_name.ilike(f"%{req.email}%"))
         ).first()
 
     if not user:
@@ -38,11 +42,11 @@ def login(req: LoginRequest, db: Session = Depends(get_db)):
     role = db.query(Role).filter(Role.id == role_id).first()
     role_name = role.name if role else "Computer Vision Engineer"
 
-    token = f"jwt_aetos_{uuid.uuid4().hex[:12]}"
+    token = f"jwt_user_{uuid.uuid4().hex[:12]}"
 
     return AuthResponse(
         user_id=user.id,
-        email=user.email or f"{user.id}@aetos.edu",
+        email=user.email or f"{user.id}@pathfinder.edu",
         full_name=user.full_name,
         target_role_id=role_id,
         target_role_name=role_name,
@@ -108,7 +112,7 @@ def register(req: RegisterRequest, db: Session = Depends(get_db)):
     # Generate initial roadmap
     path_generator.generate_path(db=db, user_id=user_id, target_role_id=target_role_id)
 
-    token = f"jwt_aetos_{uuid.uuid4().hex[:12]}"
+    token = f"jwt_user_{uuid.uuid4().hex[:12]}"
 
     return AuthResponse(
         user_id=user.id,
@@ -141,7 +145,7 @@ def get_all_users(db: Session = Depends(get_db)):
 
         results.append(UserSummary(
             id=u.id,
-            email=u.email or f"{u.id}@aetos.edu",
+            email=u.email or f"{u.id}@pathfinder.edu",
             full_name=u.full_name,
             role_title=u.role_title or role_name,
             target_role_id=role_id,

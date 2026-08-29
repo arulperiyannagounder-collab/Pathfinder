@@ -15,6 +15,7 @@ import {
   ChevronDown,
   Check,
   LogIn,
+  LogOut,
   Target,
   ShieldCheck,
   X,
@@ -64,7 +65,6 @@ export function Sidebar({
     { id: "roadmap", label: "DAG Roadmap", icon: Layers, badge: "Prereqs" },
     { id: "skills", label: "Skill Gaps", icon: BarChart2, badge: "Matrix" },
     { id: "resources", label: "Resources", icon: BookOpen, badge: "Catalog" },
-    { id: "passport", label: "Skill Passport", icon: User, badge: "Verified" },
   ];
 
   return (
@@ -305,30 +305,60 @@ export function Sidebar({
                   </Badge>
                 </div>
 
-                {/* Active Student Info */}
-                <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-1">
-                  <div className="text-xs font-bold text-foreground leading-tight">
-                    {activeLearner.name}
+                {/* Active Student Info - Click to go to Skill Passport / Profile */}
+                <button
+                  onClick={() => {
+                    onNavigate("passport");
+                    setIsUserMenuOpen(false);
+                    onClose();
+                  }}
+                  className="w-full text-left p-3 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/25 space-y-1 transition-all cursor-pointer group"
+                  title="Open Skill Passport & Full Learner Profile"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="text-xs font-bold text-foreground group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
+                      {activeLearner.name}
+                    </div>
+                    <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold">
+                      {activeLearner.careerReadinessScore}%
+                    </span>
                   </div>
                   <div className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium truncate">
                     {activeLearner.targetRole}
                   </div>
-                  <div className="text-[10px] text-foreground-subtle font-mono">
-                    {activeLearner.college}
+                  <div className="text-[10px] text-foreground-subtle font-mono flex items-center justify-between pt-1">
+                    <span>{activeLearner.college}</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold inline-flex items-center gap-0.5">
+                      View Passport →
+                    </span>
                   </div>
-                </div>
+                </button>
 
-                <div className="pt-2 border-t border-border space-y-1">
+                <div className="pt-2 border-t border-border space-y-1.5">
+                  {/* Direct Skill Passport Action */}
+                  <button
+                    onClick={() => {
+                      onNavigate("passport");
+                      setIsUserMenuOpen(false);
+                      onClose();
+                    }}
+                    className="w-full py-2 px-3 rounded-xl border border-emerald-500/30 hover:border-emerald-500 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <span>Skill Passport & Profile</span>
+                  </button>
+
                   {onSignOut && (
                     <button
                       onClick={() => {
                         setIsUserMenuOpen(false);
                         onSignOut();
+                        onClose();
                       }}
                       className="w-full py-2 px-3 rounded-xl border border-rose-500/20 hover:border-rose-500/40 bg-rose-500/5 hover:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                     >
-                      <User className="h-3.5 w-3.5" />
-                      <span>Sign Out</span>
+                      <LogOut className="h-3.5 w-3.5" />
+                      <span>Log Out</span>
                     </button>
                   )}
                 </div>

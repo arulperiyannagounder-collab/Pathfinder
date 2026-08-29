@@ -104,7 +104,7 @@ export function AuthModal({
 
         {/* Scrollable Container */}
         <div className="overflow-y-auto flex-1">
-          {/* 1-Click Quick Login Presets (Team Aetos) */}
+          {/* 1-Click Quick Login Presets */}
           <div className="p-5 border-b border-border bg-emerald-500/5 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1.5">

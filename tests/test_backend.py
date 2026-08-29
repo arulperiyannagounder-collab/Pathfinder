@@ -204,7 +204,7 @@ class TestPathFinderBackend(unittest.TestCase):
         self.assertIn("reply", chat_data)
         self.assertGreater(len(chat_data["reply"]), 20)
 
-        # 7. GET /api/auth/users (Team Aetos members)
+        # 7. GET /api/auth/users (Student profiles)
         r = client.get("/api/auth/users")
         self.assertEqual(r.status_code, 200)
         users = r.json()
@@ -216,7 +216,7 @@ class TestPathFinderBackend(unittest.TestCase):
         self.assertIn("Bhavvya yavanthika .V", names)
 
         # 8. POST /api/auth/login (Quick Login)
-        r = client.post("/api/auth/login", json={"email": "arul@aetos.edu"})
+        r = client.post("/api/auth/login", json={"email": "arul@pathfinder.edu"})
         self.assertEqual(r.status_code, 200)
         login_data = r.json()
         self.assertEqual(login_data["full_name"], "ARUL .P")
