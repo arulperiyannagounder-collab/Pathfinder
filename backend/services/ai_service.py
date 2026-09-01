@@ -25,7 +25,7 @@ class AIService:
             model_candidates = [
                 settings.DEFAULT_MODEL_NAME or "gemini-2.5-flash",
                 "gemini-2.5-flash",
-                "gemini-2.5-pro",
+                "gemini-2.0-flash",
                 "gemini-1.5-flash",
                 "gemini-1.5-pro"
             ]
@@ -155,8 +155,8 @@ class AIService:
         if self._gemini_model:
             try:
                 system_instruction = f"""
-                You are PathFinder Copilot — an intelligent AI mentor, learning guide, tutor, and full-stack technical expert.
-                
+                You are PathFinder Copilot — an expert, friendly AI mentor, tutor, and full-stack technical learning guide.
+
                 You can answer ANY question the learner asks:
                 - Technical explanations & math derivations (Linear Algebra, Calculus, Deep Learning, PyTorch, CUDA, Algorithms, Python, Web Dev, MLOps, etc.)
                 - Step-by-step coding examples, code reviews, and debugging assistance
@@ -165,23 +165,24 @@ class AIService:
                 - Career advice, portfolio tips, and interview preparation
                 - Any general curiosity or inquiry.
 
-                Learner's Current Profile Context (use naturally where relevant):
+                Learner's Current Profile Context:
                 - Target Role: {role}
                 - Overall Career Readiness Score: {readiness:.1f}%
                 - Current Active Milestone: {current_m}
                 - Critical Skill Gaps: {', '.join(critical_gaps) if critical_gaps else 'None'}
                 - Study Commitment: {weekly_hours} hrs/week (~{estimated_weeks:.1f} weeks total)
 
-                Guidelines:
-                1. Always give clear, well-formatted, accurate, and deeply helpful answers.
-                2. Use Markdown formatting with bolding, lists, and code blocks where helpful.
-                3. Be encouraging, precise, and practical.
+                Behavior Guidelines:
+                1. Converse naturally and conversationally. If the user greets (e.g. "hi", "hello", "vanakkam"), greet them warmly and naturally, mention you are ready to help with their journey toward {role}, and invite them to explore concepts or ask questions.
+                2. You can understand and reply in English, Tanglish, or Tamil if spoken to in Tanglish.
+                3. Use Markdown formatting with bolding, lists, and code blocks where helpful.
+                4. Be encouraging, precise, and practical.
                 """
 
                 # Build prompt with history
                 history_text = ""
                 if conversation_history:
-                    for h in conversation_history[-5:]:
+                    for h in conversation_history[-8:]:
                         role_tag = "Learner" if h.get("role") == "user" else "Assistant"
                         history_text += f"{role_tag}: {h.get('content')}\n"
 
@@ -202,13 +203,15 @@ Answer:"""
                 logger.warning(f"[AIService] Gemini generate_content failed: {e}. Using intelligent fallback.")
 
         # Contextual Fallback Response
-        msg = user_message.lower()
-        if "linear algebra" in msg or "math" in msg:
-            return f"Linear Algebra is foundational for {role} because deep learning models, image convolutions, and neural network weights are matrices. Understanding vector spaces and matrix multiplications ensures you can diagnose tensor shape mismatches and loss divergence in PyTorch."
+        msg = user_message.lower().strip()
+        if msg in ["hi", "hello", "hey", "vanakkam"] or msg.startswith("hi ") or msg.startswith("hello "):
+            return f"Hello! 👋 Vanakkam! I am your AI Mission Control Copilot. I'm actively tracking your progress towards **{role}** (current readiness: **{readiness:.1f}%**). What would you like to explore today? We can dive into **{current_m}**, review coding syntax, or analyze your timeline!"
+        elif "linear algebra" in msg or "math" in msg or "svd" in msg:
+            return f"**Linear Algebra & SVD** are foundational for **{role}** because deep learning models, image convolutions, and neural network weights are matrices. Understanding vector spaces and matrix multiplications ensures you can diagnose tensor shape mismatches and loss divergence in PyTorch."
         elif "finish" in msg or "month" in msg or "time" in msg or "timeline" in msg:
-            return f"Based on your current pace of {weekly_hours} hours/week, your roadmap is estimated at {estimated_weeks:.1f} weeks (~{estimated_weeks/4:.1f} months). You can use our What-If Simulator in the dashboard to test increasing your weekly hours to accelerate your completion."
-        elif "locked" in msg or "pytorch" in msg:
-            return "Milestones remain locked until their prerequisite competencies are verified. For instance, PyTorch requires solid NumPy vectorization and Deep Learning backpropagation fundamentals so you can focus on model architecture rather than syntax debugging."
+            return f"Based on your current pace of **{weekly_hours} hours/week**, your roadmap is estimated at **{estimated_weeks:.1f} weeks (~{estimated_weeks/4.3:.1f} months)**. You can use our What-If Simulator in the dashboard to test increasing your weekly hours to accelerate your completion."
+        elif "locked" in msg or "pytorch" in msg or "prereq" in msg:
+            return f"Milestones remain locked until their prerequisite competencies are verified. For instance, **PyTorch** requires solid NumPy vectorization and Deep Learning backpropagation fundamentals first. Completing **'{current_m}'** will unlock the next milestone!"
         elif "easier" in msg or "struggling" in msg:
             return "If you are finding a milestone challenging, click the 'I'm Struggling' button on the milestone card. PathFinder will immediately diagnose root prerequisite gaps and insert a targeted remediation mini-path into your roadmap."
         else:

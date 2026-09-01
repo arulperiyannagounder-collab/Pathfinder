@@ -16,7 +16,7 @@ import {
 interface AssistantDrawerProps {
   isOpen: boolean;
   onClose: () => void;
-  onSendMessage: (message: string) => Promise<AssistantChatResponse | null>;
+  onSendMessage: (message: string, history?: AssistantChatMessage[]) => Promise<AssistantChatResponse | null>;
   targetRoleName: string;
   readinessScore: number;
   learnerName?: string;
@@ -53,12 +53,13 @@ export function AssistantDrawer({
     if (!query.trim() || loading) return;
 
     const newMsg: AssistantChatMessage = { role: "user", content: query };
-    setMessages((prev) => [...prev, newMsg]);
+    const updatedHistory = [...messages, newMsg];
+    setMessages(updatedHistory);
     setInputText("");
     setLoading(true);
 
     try {
-      const response = await onSendMessage(query);
+      const response = await onSendMessage(query, updatedHistory);
       if (response) {
         setMessages((prev) => [
           ...prev,

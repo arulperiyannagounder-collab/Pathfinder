@@ -896,7 +896,7 @@ export default function Home() {
         targetRoleName={targetRoleName}
         readinessScore={activeLearner.careerReadinessScore}
         learnerName={learnerName}
-        onSendMessage={async (message) => {
+        onSendMessage={async (message, history) => {
           const groundedContext = {
             target_role_name: targetRoleName,
             readiness_score: activeLearner.careerReadinessScore,
@@ -907,7 +907,14 @@ export default function Home() {
           };
 
           try {
-            return await api.chatAssistant({ user_id: userId, message }, groundedContext);
+            return await api.chatAssistant(
+              {
+                user_id: userId,
+                message,
+                conversation_history: history?.map((h) => ({ role: h.role, content: h.content })),
+              },
+              groundedContext
+            );
           } catch {
             return {
               reply: `Hello ${learnerName}! As your learning navigator for **${targetRoleName}**, I recommend focusing on **${activeLearner.activeFocusTitle || "Linear Algebra"}** to unlock downstream milestones.`,
