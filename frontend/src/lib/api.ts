@@ -250,6 +250,17 @@ export const api = {
         body: JSON.stringify(data),
       });
     } catch (e) {
+      try {
+        const localRes = await fetch("/api/profile/intake", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        if (localRes.ok) {
+          return await localRes.json();
+        }
+      } catch {}
+
       console.warn("Backend intakeProfile failed, returning synthetic intake response:", e);
       return {
         user_id: data.user_id || demoLearner.id,
@@ -483,22 +494,54 @@ export const api = {
   },
 
   // Grounded AI Assistant
-  chatAssistant: async (data: AssistantChatRequest): Promise<AssistantChatResponse> => {
+  chatAssistant: async (data: AssistantChatRequest, context?: any): Promise<AssistantChatResponse> => {
+    // 1. Try Next.js serverless route first (works seamlessly on Vercel deployments)
+    try {
+      const serverlessRes = await fetch("/api/assistant/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...data,
+          grounded_context: context || (data as any).grounded_context || {},
+        }),
+      });
+
+      if (serverlessRes.ok) {
+        return await serverlessRes.json();
+      }
+    } catch (e) {
+      console.warn("Serverless /api/assistant/chat failed, attempting backend:", e);
+    }
+
+    // 2. Try Python backend if configured and available
     try {
       return await fetchJson<AssistantChatResponse>("/api/assistant/chat", {
         method: "POST",
         body: JSON.stringify(data),
       });
     } catch (e) {
-      console.warn("Backend chatAssistant failed, using fallback copilot reply:", e);
-      const reply = await sendAssistantMessage(data.message);
+      console.warn("Backend chatAssistant failed, using dynamic copilot reply:", e);
+      const role = context?.target_role_name || "Computer Vision & Edge AI Engineer";
+      const readiness = context?.readiness_score ?? 54;
+      const currentMilestone = context?.current_milestone || "Linear Algebra & Foundations";
+      const weeklyHours = context?.weekly_hours ?? 14;
+      const learnerName = context?.learner_name || "Learner";
+
+      const reply = await sendAssistantMessage(data.message, {
+        target_role_name: role,
+        readiness_score: readiness,
+        current_milestone: currentMilestone,
+        weekly_hours: weeklyHours,
+        learner_name: learnerName,
+      });
+
       return {
         reply,
         grounded_context: {
-          target_role_name: "Computer Vision Engineer",
-          readiness_score: 46,
-          current_milestone: "Deep Learning Foundations",
-          weekly_hours: 10,
+          target_role_name: role,
+          readiness_score: readiness,
+          current_milestone: currentMilestone,
+          weekly_hours: weeklyHours,
         },
         suggested_actions: [
           { label: "Run What-If Simulation", action: "open_simulator" },

@@ -897,16 +897,26 @@ export default function Home() {
         readinessScore={activeLearner.careerReadinessScore}
         learnerName={learnerName}
         onSendMessage={async (message) => {
+          const groundedContext = {
+            target_role_name: targetRoleName,
+            readiness_score: activeLearner.careerReadinessScore,
+            current_milestone: activeLearner.activeFocusTitle || (roadmap?.nodes?.[0]?.title ?? "Linear Algebra Foundations"),
+            weekly_hours: weeklyHours,
+            learner_name: learnerName,
+            critical_gaps: activeLearner.priorityGaps?.map((g) => g.skillName) || [],
+          };
+
           try {
-            return await api.chatAssistant({ user_id: userId, message });
+            return await api.chatAssistant({ user_id: userId, message }, groundedContext);
           } catch {
             return {
-              reply: `As your learning navigator for ${targetRoleName}, I recommend focusing on reducing your current bottleneck to unlock downstream milestones.`,
+              reply: `Hello ${learnerName}! As your learning navigator for **${targetRoleName}**, I recommend focusing on **${activeLearner.activeFocusTitle || "Linear Algebra"}** to unlock downstream milestones.`,
               suggested_actions: [
-                { label: "Review Linear Algebra", action: "open_milestone" },
+                { label: "Inspect Active Milestone", action: "open_milestone" },
+                { label: "Run What-If Simulation", action: "open_simulator" },
                 { label: "Inspect Dependency DAG", action: "view_graph" }
               ],
-              grounded_context: { target_role_name: targetRoleName, current_milestone: activeLearner.activeFocusTitle, readiness_score: activeLearner.careerReadinessScore, weekly_hours: activeLearner.weeklyAvailabilityHours },
+              grounded_context: groundedContext,
             };
           }
         }}
