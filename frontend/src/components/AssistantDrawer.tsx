@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { AssistantChatMessage, AssistantChatResponse } from "@/types";
 import { Button } from "./ui/Button";
+import { FormattedMarkdown } from "./ui/FormattedMarkdown";
 import {
   X,
   Bot,
@@ -130,10 +131,10 @@ export function AssistantDrawer({
               className={`p-3.5 rounded-2xl text-xs leading-relaxed max-w-[85%] ${
                 m.role === "user"
                   ? "bg-emerald-600 text-white font-medium rounded-tr-none shadow-sm"
-                  : "bg-slate-50 border border-slate-200 text-slate-800 rounded-tl-none shadow-xs"
+                  : "bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-tl-none shadow-xs"
               }`}
             >
-              {m.content}
+              <FormattedMarkdown content={m.content} isUser={m.role === "user"} />
             </div>
 
             {m.role === "user" && (
